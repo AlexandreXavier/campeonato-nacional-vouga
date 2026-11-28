@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+# graft's local graph cache — regenerable
+graft/.cache/
+graft/.graph/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+*.tsbuildinfo

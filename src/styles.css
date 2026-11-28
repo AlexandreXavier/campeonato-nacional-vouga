@@ -1,0 +1,83 @@
+/* Design tokens — Campeonato Nacional da Classe Vouga.
+   Navy and green come from the APCV brand (#15375e, #65bc7b). */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+
+  --color-ink: oklch(25% 0.07 256);
+  --color-abyss: oklch(16% 0.05 258);
+  --color-sea: oklch(47% 0.11 245);
+  --color-accent: oklch(73% 0.13 150);
+  --color-accent-strong: oklch(52% 0.13 150);
+  --color-paper: oklch(99% 0.004 200);
+  --color-sand: oklch(96.5% 0.012 180);
+  --color-mist: oklch(93% 0.01 230);
+  --color-slate: oklch(50% 0.025 250);
+
+  --radius-none: 0px;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+  margin: 0;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-abyss);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.horizon-rule {
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  height: 2px;
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-rise { animation: 0.8s cubic-bezier(0.16, 1, 0.3, 1) both rise; }
+
+@keyframes slowzoom {
+  0% { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.animate-slowzoom { animation: 12s ease-out both slowzoom; }
+
+@keyframes progress {
+  0% { width: 0%; }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-slowzoom { animation: none; }
+}
+
+.inp {
+  border: 1px solid var(--color-mist);
+  width: 100%;
+  color: var(--color-ink);
+  background: #fff;
+  outline: none;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+.inp:focus { border-color: var(--color-sea); }
