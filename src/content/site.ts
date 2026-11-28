@@ -52,7 +52,7 @@ export const photoSmall = (n: number) => `/photos/vouga2026-${pad(n)}-sm.webp`;
 
 /** Background photo of each page hero. */
 export const pageHeroes = {
-  home: photo(137),
+  home: photo(312),
   championship: photo(46),
   programme: photo(52),
   fleet: photo(31),
