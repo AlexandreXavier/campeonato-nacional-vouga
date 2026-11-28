@@ -139,7 +139,13 @@ export function Header() {
       </div>
 
       {open && (
-        <div className="max-h-[calc(100vh-64px)] overflow-y-auto border-t border-sea/30 bg-abyss/98 px-4 pb-8 pt-2 xl:hidden">
+        <div
+          className="max-h-[calc(100vh-64px)] overflow-y-auto border-t border-sea/30 bg-abyss/98 px-4 pb-8 pt-2 xl:hidden"
+          // Close on any link tap, including a link to the page already open (pathname does not change then).
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('a')) setOpen(false);
+          }}
+        >
           {NAV.map((item) => (
             <MobileNavItem key={item.key} item={item} label={t(item.key)} />
           ))}
