@@ -1,6 +1,6 @@
 # Publicar a migração na Vercel
 
-Status: ready-for-human
+Status: resolved
 Fase: 1
 Blocked by: 02, 03
 
@@ -12,7 +12,7 @@ Publicar o branch da migração numa pré-visualização da Vercel, correr a com
 
 - [x] A comparação contra a pré-visualização dá diferença zero.
 - [x] A imagem de partilha (`og-image.jpg`) e os favicons funcionam no URL de pré-visualização.
-- [ ] Depois do merge, a produção (`campeonato-nacional-vouga.vercel.app`) está em Next.js, sem regressões.
+- [x] Depois do merge, a produção (`campeonato-nacional-vouga.vercel.app`) está em Next.js, sem regressões.
 
 ## Comments
 
@@ -23,3 +23,5 @@ Publicar o branch da migração numa pré-visualização da Vercel, correr a com
 - Também confirmado na pré-visualização: 404 com estado 404, PT/EN pelo cookie, título de `/patrocinio`, `og-image.jpg` e favicons, e cache de `/photos`.
 - Para correr a comparação, a `vercel curl` gerou um segredo de bypass da proteção ("Protection Bypass for Automation") no projeto Vercel.
 - Falta: a revisão manual e o merge para `main`.
+
+**2026-12-10 (agente):** merge para `main` (605514b) por decisão do utilizador. A produção (campeonato-nacional-vouga.vercel.app) passou a servir o Next.js, e a comparação contra a produção deu 130 de 130 capturas iguais ao píxel.

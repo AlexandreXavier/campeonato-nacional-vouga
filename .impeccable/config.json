@@ -8,6 +8,15 @@
         "value": "inter",
         "createdAt": "2026-12-10T12:56:58.964Z",
         "reason": "user confirmed: public site must stay pixel-identical to the existing Vite site (ADR 0003); Inter is the site's established body font, carried over unchanged"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/components/PageBlocks.tsx"
+        ],
+        "createdAt": "2026-12-10T14:06:36.476Z",
+        "reason": "user confirmed: public pages must stay pixel-identical to the pre-migration site (ADR 0003); this accent border is existing design carried over unchanged"
       }
     ]
   }
