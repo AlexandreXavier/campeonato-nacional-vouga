@@ -10,3 +10,6 @@ graft/.graph/
 /graft/
 *.tsbuildinfo
 .vercel
+
+# capturas de ecrã da comparação visual (scripts/visual.mjs) — regeneráveis
+/visual/

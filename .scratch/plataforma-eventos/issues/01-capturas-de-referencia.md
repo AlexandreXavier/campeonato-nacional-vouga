@@ -1,6 +1,6 @@
 # Capturas de ecrã de referência do site atual
 
-Status: ready-for-agent
+Status: resolved
 Fase: 1
 Blocked by: —
 
@@ -12,7 +12,15 @@ Rotas: `/`, `/campeonato`, `/programa`, `/frota`, `/informacao-velejadores`, `/f
 
 ## Critérios de aceitação
 
-- [ ] Um comando tira as capturas e outro compara-as, e a comparação indica quais rotas, larguras e idiomas diferem.
-- [ ] A contagem decrescente, as animações e o carregamento das imagens são fixados, para que duas execuções seguidas sobre o mesmo site deem diferença zero.
-- [ ] As capturas de referência do site Vite atual estão guardadas no repositório, ou num sítio documentado no script.
-- [ ] Ver [ADR 0003](../../../docs/adr/0003-paginas-publicas-intocaveis.md).
+- [x] Um comando tira as capturas e outro compara-as, e a comparação indica quais rotas, larguras e idiomas diferem.
+- [x] A contagem decrescente, as animações e o carregamento das imagens são fixados, para que duas execuções seguidas sobre o mesmo site deem diferença zero.
+- [x] As capturas de referência do site Vite atual ficam em `visual/baseline` (fora do git, ~90 MB) e regeneram-se a partir da tag `site-vite` (ver README, "Comparação visual").
+- [x] Ver [ADR 0003](../../../docs/adr/0003-paginas-publicas-intocaveis.md).
+
+## Answer
+
+`scripts/visual.mjs` (`npm run visual:capture` / `npm run visual:compare`): 130 capturas, ou seja, 21 rotas × 3 larguras × 2 idiomas, mais o menu móvel em 375 e 768 px. A comparação usa pixelmatch com `threshold: 0` e `includeAA: true`, portanto qualquer píxel diferente conta.
+
+A estabilidade foi o que deu mais trabalho. Com vários contextos em paralelo no mesmo Chromium, o texto em Inter (fonte variável) era rasterizado de forma ligeiramente diferente de execução para execução: invisível a olho nu, mas até 125 níveis de diferença nas bordas das letras. Corrigi com um browser por combinação de idioma e largura, sem GPU, sem suavização subpíxel e em sRGB. Depois disso, três execuções seguidas deram diferença zero contra a referência. Também ficam fixos a hora (2026-12-10 12:00 UTC), o movimento reduzido, as animações e o carregamento das imagens diferidas.
+
+A tag local `site-vite` aponta para o último commit do site em Vite (8556762).

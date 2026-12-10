@@ -56,6 +56,23 @@ Copie o ficheiro para `public/docs/` e preencha o `url` correspondente em `offic
 
 Não há backend: os botões de contacto, patrocínio e inscrição abrem um email para `classevouga.dir@gmail.com`.
 
+## Comparação visual
+
+As páginas públicas têm de ficar iguais ao píxel ([ADR 0003](docs/adr/0003-paginas-publicas-intocaveis.md)). O script `scripts/visual.mjs` tira capturas de página inteira de todas as rotas em 375, 768 e 1440 px, em PT e EN, e compara-as píxel a píxel.
+
+```bash
+# referência: o site antes da migração (tag site-vite), servido em http://localhost:5274
+git worktree add ../vouga-site-vite site-vite
+(cd ../vouga-site-vite && npm install && npm run build && npm run preview)
+npm run visual:capture -- http://localhost:5274 visual/baseline
+
+# versão atual, servida noutro porto, e comparação
+npm run visual:capture -- http://localhost:3000 visual/current
+npm run visual:compare              # falha se algum píxel mudar; diffs em visual/diff/
+```
+
+As capturas ficam em `visual/`, fora do git (cerca de 90 MB), e podem ser sempre regeneradas a partir da tag `site-vite`.
+
 ## Créditos
 
 - Logótipos da APCV e dos parceiros: [classevouga.pt](https://classevouga.pt).
