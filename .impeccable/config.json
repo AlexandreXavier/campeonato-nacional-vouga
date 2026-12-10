@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-10T12:56:58.964Z",
+        "reason": "user confirmed: public site must stay pixel-identical to the existing Vite site (ADR 0003); Inter is the site's established body font, carried over unchanged"
+      }
+    ]
+  }
+}
