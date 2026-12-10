@@ -10,7 +10,7 @@ Ecrãs de entrar e de criar conta, com os componentes do Clerk adaptados às cor
 
 ## Critérios de aceitação
 
-- [ ] É possível entrar com um código por email e com Google. (Código por email testado com uma conta de teste; falta desligar a palavra-passe no Clerk e experimentar o Google com uma conta real.)
+- [ ] É possível entrar com um código por email e com Google. (Código por email testado com uma conta de teste; Google testado pelo utilizador com uma conta real. Falta desligar a palavra-passe no Clerk.)
 - [x] Os ecrãs de login seguem o idioma escolhido no site.
 - [x] Nenhuma página pública mostra botão "Entrar" (ADR 0003), e a comparação da tarefa 01 dá diferença zero.
 - [x] `/admin` e as páginas de inscrição pedem login quando a pessoa não tem sessão iniciada.
@@ -23,4 +23,4 @@ Ecrãs de entrar e de criar conta, com os componentes do Clerk adaptados às cor
 - Sessão no Convex: modelo JWT `convex` criado na instância do Clerk, `CLERK_JWT_ISSUER_DOMAIN` definido nos dois deployments, `convex/auth.config.ts`. A consulta `conta.eu` devolve o nome e o email da sessão. `/admin` e `/inscricoes/minhas` mostram-na, enquanto as tarefas 07 e 10 não as preenchem.
 - Testado de ponta a ponta com o utilizador de teste `velejador+clerk_test@example.com` (código 424242): entrar, ver a sessão vinda do Convex, sair, e `/admin` volta a pedir login.
 
-**Falta (humano):** no painel do Clerk, desligar a palavra-passe (User & authentication → Password), para criar conta pedir só o código por email; e experimentar "Continuar com Google" com uma conta real.
+**Falta (humano):** no painel do Clerk, desligar a palavra-passe (User & authentication → Password), para criar conta pedir só o código por email. O Google já foi testado com uma conta real.
