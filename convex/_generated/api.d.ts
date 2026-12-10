@@ -9,6 +9,8 @@
  */
 
 import type * as conta from "../conta.js";
+import type * as organizadores from "../organizadores.js";
+import type * as permissoes from "../permissoes.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +20,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   conta: typeof conta;
+  organizadores: typeof organizadores;
+  permissoes: typeof permissoes;
 }>;
 
 /**

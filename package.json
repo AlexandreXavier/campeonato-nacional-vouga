@@ -9,7 +9,8 @@
     "visual:capture": "node scripts/visual.mjs capture",
     "visual:compare": "node scripts/visual.mjs compare visual/baseline visual/current visual/diff",
     "start": "next start -p 5274",
-    "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build'; else npm run build; fi"
+    "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build'; else npm run build; fi",
+    "test": "vitest run"
   },
   "dependencies": {
     "@clerk/localizations": "4.29.2",
@@ -20,15 +21,18 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/node": "26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "convex-test": "0.0.76",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.2.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "5.1.2"
   },
   "browserslist": [
     "chrome >= 111",

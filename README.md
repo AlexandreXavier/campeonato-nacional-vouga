@@ -45,6 +45,22 @@ Na Vercel, o build corre `npm run build:vercel`:
 
 Só estas rotas passam pelo Clerk (`src/proxy.ts`), e o `ClerkProvider` só existe em `src/app/(conta)/layout.tsx`. As páginas públicas não carregam nada do Clerk (ADR 0003). O `/inscricoes` continua público.
 
+### Permissão de Organizador
+
+A permissão fica na tabela `organizadores` do Convex, ligada ao email da conta. Só conta se o Clerk tiver verificado o email, e não se distinguem maiúsculas de minúsculas. Pode ser dada antes de a pessoa entrar pela primeira vez.
+
+```bash
+npx convex run organizadores:conceder '{"email":"nome@exemplo.pt"}'          # desenvolvimento
+npx convex run --prod organizadores:conceder '{"email":"nome@exemplo.pt"}'   # produção
+npx convex run --prod organizadores:retirar '{"email":"nome@exemplo.pt"}'
+```
+
+O efeito é imediato: um `/admin` que esteja aberto atualiza-se sozinho. Todas as funções de Organizador começam por `exigirOrganizador(ctx)` (`convex/permissoes.ts`). A verificação é no servidor, e o ecrã só esconde o que o servidor já recusa. Ser Organizador não tira nada: a mesma conta pode submeter Inscrições como Responsável.
+
+### Testes
+
+`npm test` corre os testes das funções do Convex (`convex/*.test.ts`, com `convex-test`).
+
 ## Onde se edita o conteúdo
 
 Todo o conteúdo está em **`src/content/site.ts`**, com cada texto em `{ pt, en }`:
