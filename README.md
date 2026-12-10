@@ -10,6 +10,25 @@ npm run build && npm run start      # http://localhost:5274
 
 O site está alojado na Vercel. As páginas são geradas no servidor a cada pedido, para virem já no idioma escolhido: o botão PT/EN guarda a escolha no cookie `vouga_lang`. As páginas ficam em `src/views/` e as rotas em `src/app/(site)/`, uma pasta por URL.
 
+## Login (Clerk) e base de dados (Convex)
+
+Para desenvolver em local, crie um `.env.local` (fica fora do git) com as chaves de desenvolvimento do Clerk e ligue o Convex:
+
+```bash
+# .env.local
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+
+npx convex dev    # liga ao projeto campionato-nacional-vouga e acrescenta CONVEX_DEPLOYMENT e NEXT_PUBLIC_CONVEX_URL ao .env.local
+```
+
+Na Vercel, o build corre `npm run build:vercel`:
+
+| Ambiente | Variáveis | Convex |
+|---|---|---|
+| Produção | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CONVEX_DEPLOY_KEY` | `npx convex deploy` publica as funções no deployment de produção e define `NEXT_PUBLIC_CONVEX_URL` |
+| Pré-visualização | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CONVEX_URL` | usa o deployment de desenvolvimento, sem publicar funções |
+
 ## Onde se edita o conteúdo
 
 Todo o conteúdo está em **`src/content/site.ts`**, com cada texto em `{ pt, en }`:

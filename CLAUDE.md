@@ -2,6 +2,10 @@
 
 Next.js 16: APIs and conventions differ from your training data. Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/`.
 
+## Convex
+
+Convex 1.51: APIs and conventions differ from your training data. Before writing Convex code, read `node_modules/convex/docs/what-to-use-when.md`, then the relevant guide in `node_modules/convex/docs/` (`index.md` lists every page).
+
 ## Agent skills
 
 ### Issue tracker
