@@ -27,7 +27,23 @@ Na Vercel, o build corre `npm run build:vercel`:
 | Ambiente | Variáveis | Convex |
 |---|---|---|
 | Produção | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `CONVEX_DEPLOY_KEY` | `npx convex deploy` publica as funções no deployment de produção e define `NEXT_PUBLIC_CONVEX_URL` |
-| Pré-visualização | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CONVEX_URL` | usa o deployment de desenvolvimento, sem publicar funções |
+| Pré-visualização | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CONVEX_URL` | usa o deployment de desenvolvimento, sem publicar funções (correr `npx convex dev` antes, se as funções mudaram) |
+
+### Como a sessão chega ao Convex
+
+- O Clerk assina os tokens com o modelo JWT **`convex`** (`aud: convex`, com nome e email), criado na instância do Clerk.
+- Os dois deployments do Convex têm a variável `CLERK_JWT_ISSUER_DOMAIN` com o URL da Frontend API do Clerk (`https://<instância>.clerk.accounts.dev`). Lê-a `convex/auth.config.ts`.
+- Quando houver instância de produção no Clerk, é preciso criar lá o mesmo modelo `convex` e mudar `CLERK_JWT_ISSUER_DOMAIN` no deployment de produção.
+
+### Área de conta
+
+| Rota | O quê |
+|---|---|
+| `/entrar` | Entrar ou criar conta no mesmo ecrã: código por email ou Google |
+| `/admin` | Painel da organização (pede login) |
+| `/inscricoes/minhas` | Inscrições da conta (pede login) |
+
+Só estas rotas passam pelo Clerk (`src/proxy.ts`), e o `ClerkProvider` só existe em `src/app/(conta)/layout.tsx`. As páginas públicas não carregam nada do Clerk (ADR 0003). O `/inscricoes` continua público.
 
 ## Onde se edita o conteúdo
 

@@ -12,6 +12,7 @@
     "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build'; else npm run build; fi"
   },
   "dependencies": {
+    "@clerk/localizations": "4.29.2",
     "@clerk/nextjs": "^7.12.4",
     "convex": "^1.51.2",
     "next": "^16.5.1",

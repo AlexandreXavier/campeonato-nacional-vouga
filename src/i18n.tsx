@@ -48,6 +48,11 @@ const Ctx = createContext<LangContext | null>(null);
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
+/** Persist the language for the server (root layout, Clerk screens) to read on the next request. */
+export function writeLangCookie(lang: Lang) {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+}
+
 export function LanguageProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(initialLang);
 
@@ -62,7 +67,7 @@ export function LanguageProvider({ initialLang, children }: { initialLang: Lang;
   }, []);
 
   useEffect(() => {
-    document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+    writeLangCookie(lang);
     document.documentElement.lang = htmlLang(lang);
   }, [lang]);
 
