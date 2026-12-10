@@ -10,6 +10,16 @@ Publicar o branch da migração numa pré-visualização da Vercel, correr a com
 
 ## Critérios de aceitação
 
-- [ ] A comparação contra a pré-visualização dá diferença zero.
-- [ ] A imagem de partilha (`og-image.jpg`) e os favicons funcionam no URL de pré-visualização.
+- [x] A comparação contra a pré-visualização dá diferença zero.
+- [x] A imagem de partilha (`og-image.jpg`) e os favicons funcionam no URL de pré-visualização.
 - [ ] Depois do merge, a produção (`campeonato-nacional-vouga.vercel.app`) está em Next.js, sem regressões.
+
+## Comments
+
+**2026-12-10 (agente):**
+- Branch `migracao-nextjs` publicado. O primeiro deploy falhou porque o projeto na Vercel ainda tinha `dist` como pasta de saída; o `vercel.json` passou a fixar `.next`.
+- Pré-visualização: https://campeonato-nacional-vouga-buy74aoz0-alexandre-xaviers-projects.vercel.app (protegida pelo login da Vercel).
+- Comparação contra a pré-visualização: 130 de 130 capturas iguais ao píxel.
+- Também confirmado na pré-visualização: 404 com estado 404, PT/EN pelo cookie, título de `/patrocinio`, `og-image.jpg` e favicons, e cache de `/photos`.
+- Para correr a comparação, a `vercel curl` gerou um segredo de bypass da proteção ("Protection Bypass for Automation") no projeto Vercel.
+- Falta: a revisão manual e o merge para `main`.

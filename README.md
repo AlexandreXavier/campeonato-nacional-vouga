@@ -72,7 +72,13 @@ npm run visual:capture -- http://localhost:5274 visual/current
 npm run visual:compare              # falha se algum píxel mudar; diffs em visual/diff/
 ```
 
-Cada captura demora cerca de 2 minutos: as combinações correm uma de cada vez, porque em paralelo o Chromium às vezes desenha as letras de forma ligeiramente diferente. As capturas ficam em `visual/`, fora do git (cerca de 90 MB), e podem ser sempre regeneradas a partir da tag `site-vite`.
+Cada combinação de idioma e largura é capturada em duas sessões novas do browser, e numa terceira se as duas não coincidirem: de vez em quando o Chromium desenha o texto de uma sessão inteira um pouco mais claro, de forma invisível mas diferente de zero. Uma mudança real no site aparece em todas as sessões. Uma captura completa demora cerca de 4 minutos em local e 9 minutos contra a Vercel. As capturas ficam em `visual/`, fora do git (cerca de 90 MB), e podem ser sempre regeneradas a partir da tag `site-vite`.
+
+Para comparar uma pré-visualização protegida da Vercel, passe o segredo de bypass do projeto (Vercel → Settings → Deployment Protection → Protection Bypass for Automation):
+
+```bash
+VERCEL_AUTOMATION_BYPASS_SECRET=... npm run visual:capture -- https://<pré-visualização>.vercel.app visual/current
+```
 
 ## Créditos
 
