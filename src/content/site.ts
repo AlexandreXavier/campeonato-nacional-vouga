@@ -4,7 +4,7 @@
  * Edit this file to update the site. Every text is a `{ pt, en }` pair.
  * Anything marked [A CONFIRMAR] / [TBC] still needs to be checked by the organisers.
  */
-import type { Bi } from '../i18n';
+import type { Bi } from '../lang';
 
 // ---------------------------------------------------------------- event
 

@@ -1,5 +1,8 @@
+'use client';
+
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { tr, useLang, type Bi, type DictKey } from '../i18n';
 import { EVENT } from '../content/site';
 import { ChevronDown, Menu, X } from './icons';
@@ -81,7 +84,7 @@ export function Header() {
   const { lang, t } = useLang();
   const scrolled = useScrolled();
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const pathname = usePathname();
 
   useEffect(() => setOpen(false), [pathname]);
 
@@ -92,7 +95,7 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 lg:px-8">
-        <Link to="/" className="flex items-center gap-3 leading-none text-paper">
+        <Link href="/" className="flex items-center gap-3 leading-none text-paper">
           <img src="/brand/apcv-icon-white.svg" alt="APCV" className="h-9 w-auto flex-shrink-0 sm:h-10" />
           <div className="h-7 w-px flex-shrink-0 bg-accent/40" />
           <div className="flex flex-col">
@@ -105,7 +108,7 @@ export function Header() {
           {NAV.map((item) => (
             <div key={item.key} className="group relative">
               <Link
-                to={item.to}
+                href={item.to}
                 className="flex items-center gap-1 px-2.5 py-2 text-[13px] uppercase tracking-wide text-sand/90 transition-colors hover:text-accent"
               >
                 {t(item.key)}
@@ -114,7 +117,7 @@ export function Header() {
               {item.children && (
                 <div className="invisible absolute left-0 top-full min-w-56 translate-y-1 border-t-2 border-accent bg-abyss/98 opacity-0 shadow-2xl backdrop-blur transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   {item.children.map((child) => (
-                    <Link key={child.to} to={child.to} className="block px-4 py-3 text-[13px] text-sand/85 hover:bg-sea/20 hover:text-accent">
+                    <Link key={child.to} href={child.to} className="block px-4 py-3 text-[13px] text-sand/85 hover:bg-sea/20 hover:text-accent">
                       {tr(child.label, lang)}
                     </Link>
                   ))}
@@ -127,7 +130,7 @@ export function Header() {
         <div className="flex items-center gap-4">
           <LangSwitch className="hidden text-xs text-sand/80 sm:flex" />
           <Link
-            to="/inscricoes"
+            href="/inscricoes"
             className="hidden rounded-none border border-accent/60 px-3 py-1.5 text-xs uppercase tracking-wide text-accent transition-colors hover:bg-accent hover:text-abyss lg:inline-block"
           >
             {t('cta_register')}
@@ -150,7 +153,7 @@ export function Header() {
             <MobileNavItem key={item.key} item={item} label={t(item.key)} />
           ))}
           <div className="mt-6 flex items-center gap-4 border-t border-sea/30 pt-6">
-            <Link to="/inscricoes" className="flex-1 border border-accent px-4 py-3 text-center text-sm uppercase tracking-wide text-accent">
+            <Link href="/inscricoes" className="flex-1 border border-accent px-4 py-3 text-center text-sm uppercase tracking-wide text-accent">
               {t('cta_register')}
             </Link>
             <LangSwitch className="text-sm text-sand" />
@@ -167,7 +170,7 @@ function MobileNavItem({ item, label }: { item: NavItem; label: string }) {
   return (
     <div className="border-b border-sea/20">
       <div className="flex items-center justify-between">
-        <Link to={item.to} className="flex-1 py-3.5 font-display text-lg uppercase tracking-wide text-sand">
+        <Link href={item.to} className="flex-1 py-3.5 font-display text-lg uppercase tracking-wide text-sand">
           {label}
         </Link>
         {item.children && (
@@ -179,7 +182,7 @@ function MobileNavItem({ item, label }: { item: NavItem; label: string }) {
       {item.children && expanded && (
         <div className="pb-3 pl-3">
           {item.children.map((child) => (
-            <Link key={child.to} to={child.to} className="block py-2 text-sm text-sand/70">
+            <Link key={child.to} href={child.to} className="block py-2 text-sm text-sand/70">
               {tr(child.label, lang)}
             </Link>
           ))}

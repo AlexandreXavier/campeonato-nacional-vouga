@@ -1,14 +1,14 @@
 # Campeonato Nacional da Classe Vouga 2027
 
-Site do Campeonato Nacional da Classe Vouga, organizado pelo Clube de Vela da Costa Nova (CVCN) e pela Associação Portuguesa Classe Vouga (APCV). É um site estático feito com Vite, React, TypeScript e Tailwind v4, em português e inglês.
+Site do Campeonato Nacional da Classe Vouga, organizado pelo Clube de Vela da Costa Nova (CVCN) e pela Associação Portuguesa Classe Vouga (APCV). É feito com Next.js (App Router), React, TypeScript e Tailwind v4, em português e inglês, e é a base da plataforma de eventos da APCV (ver [`.scratch/plataforma-eventos/spec.md`](.scratch/plataforma-eventos/spec.md), [`GLOSSARY.md`](GLOSSARY.md) e [`docs/adr/`](docs/adr/)).
 
 ```bash
 npm install
 npm run dev                         # http://localhost:5273
-npm run build && npm run preview    # http://localhost:5274
+npm run build && npm run start      # http://localhost:5274
 ```
 
-O `npm run build` gera a pasta `dist/`, que pode ser publicada em qualquer alojamento estático (Netlify, Vercel, GitHub Pages ou o alojamento da APCV). O site usa rotas do lado do cliente, por isso o alojamento tem de devolver `index.html` para qualquer caminho.
+O site está alojado na Vercel. As páginas são geradas no servidor a cada pedido, para virem já no idioma escolhido: o botão PT/EN guarda a escolha no cookie `vouga_lang`. As páginas ficam em `src/views/` e as rotas em `src/app/(site)/`, uma pasta por URL.
 
 ## Onde se edita o conteúdo
 
@@ -66,12 +66,13 @@ git worktree add ../vouga-site-vite site-vite
 (cd ../vouga-site-vite && npm install && npm run build && npm run preview)
 npm run visual:capture -- http://localhost:5274 visual/baseline
 
-# versão atual, servida noutro porto, e comparação
-npm run visual:capture -- http://localhost:3000 visual/current
+# depois de parar o servidor da referência: a versão atual e a comparação
+npm run build && npm run start      # http://localhost:5274
+npm run visual:capture -- http://localhost:5274 visual/current
 npm run visual:compare              # falha se algum píxel mudar; diffs em visual/diff/
 ```
 
-As capturas ficam em `visual/`, fora do git (cerca de 90 MB), e podem ser sempre regeneradas a partir da tag `site-vite`.
+Cada captura demora cerca de 2 minutos: as combinações correm uma de cada vez, porque em paralelo o Chromium às vezes desenha as letras de forma ligeiramente diferente. As capturas ficam em `visual/`, fora do git (cerca de 90 MB), e podem ser sempre regeneradas a partir da tag `site-vite`.
 
 ## Créditos
 

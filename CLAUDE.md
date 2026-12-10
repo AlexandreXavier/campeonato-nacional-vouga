@@ -1,3 +1,7 @@
+## Next.js
+
+Next.js 16: APIs and conventions differ from your training data. Before writing Next.js code, read the relevant guide in `node_modules/next/dist/docs/`.
+
 ## Agent skills
 
 ### Issue tracker

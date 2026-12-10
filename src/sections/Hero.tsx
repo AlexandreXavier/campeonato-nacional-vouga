@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { tr, useLang } from '../i18n';
 import { EVENT, pageHeroes } from '../content/site';
 import { ArrowRight } from '../components/icons';
@@ -42,15 +44,15 @@ export function Hero() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              to="/campeonato"
+              href="/campeonato"
               className="group inline-flex items-center gap-2 bg-accent px-6 py-3 text-sm uppercase tracking-wide text-abyss transition-colors hover:bg-paper"
             >
               {t('cta_event')} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link to="/inscricoes" className={outlineBtn}>
+            <Link href="/inscricoes" className={outlineBtn}>
               {t('cta_register')} <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link to="/frota" className={outlineBtn}>
+            <Link href="/frota" className={outlineBtn}>
               {t('cta_fleet')} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

@@ -1,3 +1,5 @@
+'use client';
+
 import { tr, useLang } from '../i18n';
 import { stats } from '../content/site';
 import { Anchor, MapPin, Wind } from '../components/icons';

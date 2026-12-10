@@ -1,6 +1,10 @@
+'use client';
+
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-export type Lang = 'pt' | 'en';
+import { LANG_COOKIE, htmlLang, type Lang } from './lang';
+
+export { LANG_COOKIE, dateLocale, htmlLang, parseLang, tr, type Bi, type Lang } from './lang';
 
 /** UI dictionary. Page copy lives next to each page; shared labels live here. */
 const dict = {
@@ -41,14 +45,25 @@ interface LangContext {
 }
 
 const Ctx = createContext<LangContext | null>(null);
-const STORAGE_KEY = 'vouga_lang';
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'pt'));
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+export function LanguageProvider({ initialLang, children }: { initialLang: Lang; children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(initialLang);
+
+  // Visitors from the Vite site kept their choice in localStorage: carry it over to the cookie once.
+  useEffect(() => {
+    if (document.cookie.split('; ').some((c) => c.startsWith(`${LANG_COOKIE}=`))) return;
+    try {
+      if (localStorage.getItem(LANG_COOKIE) === 'en') setLang('en');
+    } catch {
+      // Storage blocked: keep the server's language.
+    }
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, lang);
-    document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
+    document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+    document.documentElement.lang = htmlLang(lang);
   }, [lang]);
 
   return (
@@ -63,14 +78,3 @@ export function useLang() {
   if (!ctx) throw new Error('useLang must be used within LanguageProvider');
   return ctx;
 }
-
-/** A piece of copy in both languages. */
-export type Bi = { pt: string; en: string };
-
-/** Pick the current language from a `{ pt, en }` pair, falling back to Portuguese. */
-export function tr(text: Bi, lang: Lang): string {
-  return text[lang] || text.pt;
-}
-
-/** Locale for `toLocaleDateString`. */
-export const dateLocale = (lang: Lang) => (lang === 'pt' ? 'pt-PT' : 'en-GB');

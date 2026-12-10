@@ -1,6 +1,6 @@
 /* Design tokens — Campeonato Nacional da Classe Vouga.
    Navy and green come from the APCV brand (#15375e, #65bc7b). */
-@import "tailwindcss";
+@import "tailwindcss" source(".");  /* scan only src/ for class names */
 
 @theme {
   --font-sans: "Inter", system-ui, sans-serif;

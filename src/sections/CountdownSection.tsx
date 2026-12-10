@@ -1,3 +1,5 @@
+'use client';
+
 import { tr, useLang } from '../i18n';
 import { CONTACT, EVENT } from '../content/site';
 import { Countdown } from '../components/Countdown';

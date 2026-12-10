@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { useLang } from '../i18n';
 import { images } from '../content/site';
 
@@ -22,11 +24,11 @@ export function SailingInRia() {
               : "Sheltered water, the summer breeze and Costa Nova's unique landscape make the Ria de Aveiro the natural home of the Vouga class. Ashore there are beaches, seafood and Aveiro just minutes away."}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/sede" className="bg-accent px-6 py-3 text-sm uppercase tracking-wide text-abyss hover:bg-paper">
+            <Link href="/sede" className="bg-accent px-6 py-3 text-sm uppercase tracking-wide text-abyss hover:bg-paper">
               {pt ? 'A sede' : 'The venue'}
             </Link>
             <Link
-              to="/logistica"
+              href="/logistica"
               className="border border-sand/50 px-6 py-3 text-sm uppercase tracking-wide text-paper hover:border-accent hover:text-accent"
             >
               {pt ? 'Logística' : 'Logistics'}

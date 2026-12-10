@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { useLang } from '../i18n';
 import { EVENT, images } from '../content/site';
 import { ArrowRight } from '../components/icons';
@@ -26,7 +28,7 @@ export function Championship() {
               : 'Boats more than eighty years old and recently built ones race for the title on the same start line, between Costa Nova and Barra.'}
           </p>
           <Link
-            to="/campeonato"
+            href="/campeonato"
             className="mt-8 inline-flex items-center gap-2 border-b-2 border-accent pb-1 uppercase tracking-wide text-ink hover:text-accent-strong"
           >
             {pt ? 'Sobre o campeonato' : 'About the championship'} <ArrowRight className="h-4 w-4" />

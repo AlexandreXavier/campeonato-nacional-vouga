@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { tr, useLang, type Bi } from '../i18n';
 import { CONTACT, EVENT, LEGAL, PHOTO_CREDIT } from '../content/site';
 
@@ -55,7 +57,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2 text-sm text-sand/80">
                 {col.links.map(([to, label]) => (
                   <li key={to}>
-                    <Link to={to} className="hover:text-accent">
+                    <Link href={to} className="hover:text-accent">
                       {tr(label, lang)}
                     </Link>
                   </li>

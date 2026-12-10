@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { tr, useLang } from '../i18n';
 import { programme, programmeTypeLabels } from '../content/site';
 import { ArrowRight } from '../components/icons';
@@ -15,7 +17,7 @@ export function Programme() {
             <div className="text-xs uppercase tracking-[0.3em] text-accent">{pt ? 'Programa provisório' : 'Provisional programme'}</div>
             <h2 className="mt-2 font-display text-4xl uppercase sm:text-5xl">{pt ? 'Três dias na Ria' : 'Three days on the Ria'}</h2>
           </div>
-          <Link to="/programa" className="hidden items-center gap-2 text-sm uppercase tracking-wide text-accent hover:text-paper sm:inline-flex">
+          <Link href="/programa" className="hidden items-center gap-2 text-sm uppercase tracking-wide text-accent hover:text-paper sm:inline-flex">
             {t('full_programme')} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -36,7 +38,7 @@ export function Programme() {
           {pt ? 'Programa sujeito a confirmação no Anúncio de Regata.' : 'Programme subject to confirmation in the Notice of Race.'}
         </p>
 
-        <Link to="/programa" className="mt-8 inline-flex items-center gap-2 text-sm uppercase tracking-wide text-accent hover:text-paper sm:hidden">
+        <Link href="/programa" className="mt-8 inline-flex items-center gap-2 text-sm uppercase tracking-wide text-accent hover:text-paper sm:hidden">
           {t('full_programme')} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>

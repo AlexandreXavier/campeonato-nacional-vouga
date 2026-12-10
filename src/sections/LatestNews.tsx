@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import { tr, useLang } from '../i18n';
 import { news } from '../content/site';
 import { ArrowRight } from '../components/icons';
@@ -11,7 +13,7 @@ export function LatestNews() {
       <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
         <div className="flex items-end justify-between">
           <h2 className="font-display text-4xl uppercase text-ink sm:text-5xl">{t('latest_news')}</h2>
-          <Link to="/noticias" className="hidden items-center gap-2 text-sm uppercase tracking-wide text-accent-strong hover:text-ink sm:inline-flex">
+          <Link href="/noticias" className="hidden items-center gap-2 text-sm uppercase tracking-wide text-accent-strong hover:text-ink sm:inline-flex">
             {t('all_news')} <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -20,7 +22,7 @@ export function LatestNews() {
           {news.slice(0, 3).map((item) => {
             const title = tr(item.title, lang);
             return (
-              <Link key={item.slug} to={`/noticias/${item.slug}`} className="group block">
+              <Link key={item.slug} href={`/noticias/${item.slug}`} className="group block">
                 <div className="aspect-[3/2] overflow-hidden bg-mist">
                   <img
                     src={item.cover}

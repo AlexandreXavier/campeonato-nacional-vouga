@@ -13,3 +13,7 @@ graft/.graph/
 
 # capturas de ecrã da comparação visual (scripts/visual.mjs) — regeneráveis
 /visual/
+
+# Next.js
+/.next/
+next-env.d.ts

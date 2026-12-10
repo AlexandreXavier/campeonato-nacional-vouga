@@ -1,5 +1,7 @@
+'use client';
+
 import type { ComponentType, ReactNode, SVGProps } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { tr, useLang } from '../i18n';
 import { programmeTypeClasses, programmeTypeLabels, type ProgrammeItem } from '../content/site';
 import { ArrowRight, FileText } from './icons';
@@ -37,7 +39,7 @@ export function NoticeOfRaceBanner({ compact = false }: { compact?: boolean }) {
           : 'Summary for guidance only. The official Notice of Race prevails on any regulatory matter.'}
       </p>
       <Link
-        to="/documentos"
+        href="/documentos"
         className="inline-flex shrink-0 items-center gap-2 bg-ink px-4 py-2 text-xs uppercase tracking-wide text-paper hover:bg-sea"
       >
         <FileText className="h-4 w-4" /> {pt ? 'Anúncio de Regata' : 'Notice of Race'} <ArrowRight className="h-3.5 w-3.5" />

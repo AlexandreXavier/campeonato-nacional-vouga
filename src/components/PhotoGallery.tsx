@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang } from '../i18n';
 import { GALLERY_COUNT, PHOTO_CREDIT, photo, photoSmall } from '../content/site';

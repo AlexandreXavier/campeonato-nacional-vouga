@@ -4,27 +4,32 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview",
+    "dev": "next dev -p 5273",
+    "build": "next build",
     "visual:capture": "node scripts/visual.mjs capture",
-    "visual:compare": "node scripts/visual.mjs compare visual/baseline visual/current visual/diff"
+    "visual:compare": "node scripts/visual.mjs compare visual/baseline visual/current visual/diff",
+    "start": "next start -p 5274"
   },
   "dependencies": {
+    "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.2.2",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/node": "26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.2.2",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.0"
-  }
+    "typescript": "^7.0.2"
+  },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 114",
+    "safari >= 16.4"
+  ]
 }

@@ -73,38 +73,37 @@ async function capture(baseUrl, outDir) {
   const jobs = [];
   for (const lang of LANGS) for (const width of WIDTHS) jobs.push({ lang, width });
 
-  await Promise.all(
-    jobs.map(async ({ lang, width }) => {
-      // One browser per job: contexts sharing a browser rasterise Inter's glyphs slightly differently from run to run.
-      const browser = await chromium.launch({ args: CHROMIUM_ARGS });
-      const context = await browser.newContext({
-        viewport: { width, height: 900 },
-        deviceScaleFactor: 1,
-        reducedMotion: 'reduce',
-        locale: 'pt-PT',
-        timezoneId: 'Europe/Lisbon',
-      });
-      // Language lives in localStorage on the Vite site and in a cookie after the migration: set both.
-      await context.addCookies([{ name: LANG_KEY, value: lang, url: baseUrl }]);
-      await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [LANG_KEY, lang]);
-      const page = await context.newPage();
-      await page.clock.setFixedTime(FIXED_TIME);
+  // One fresh browser per job, run one after the other: with browsers or contexts in parallel, Chromium
+  // occasionally rasterises Inter's glyphs slightly differently for a whole job (invisible, but not zero).
+  for (const { lang, width } of jobs) {
+    const browser = await chromium.launch({ args: CHROMIUM_ARGS });
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+      deviceScaleFactor: 1,
+      reducedMotion: 'reduce',
+      locale: 'pt-PT',
+      timezoneId: 'Europe/Lisbon',
+    });
+    // Language lives in localStorage on the Vite site and in a cookie after the migration: set both.
+    await context.addCookies([{ name: LANG_KEY, value: lang, url: baseUrl }]);
+    await context.addInitScript(([k, v]) => localStorage.setItem(k, v), [LANG_KEY, lang]);
+    const page = await context.newPage();
+    await page.clock.setFixedTime(FIXED_TIME);
 
-      for (const route of ROUTES) {
-        await page.goto(baseUrl + route, { waitUntil: 'load' });
-        await settle(page);
-        await page.screenshot({ path: join(outDir, shotName(route, lang, width)), fullPage: true, animations: 'disabled', caret: 'hide' });
-      }
+    for (const route of ROUTES) {
+      await page.goto(baseUrl + route, { waitUntil: 'load' });
+      await settle(page);
+      await page.screenshot({ path: join(outDir, shotName(route, lang, width)), fullPage: true, animations: 'disabled', caret: 'hide' });
+    }
 
-      if (width < 1280) {
-        await page.goto(baseUrl + '/', { waitUntil: 'load' });
-        await settle(page);
-        await page.getByRole('button', { name: 'Menu' }).click();
-        await page.screenshot({ path: join(outDir, shotName('/', lang, width, '__menu')), animations: 'disabled', caret: 'hide' });
-      }
-      await browser.close();
-    }),
-  );
+    if (width < 1280) {
+      await page.goto(baseUrl + '/', { waitUntil: 'load' });
+      await settle(page);
+      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.screenshot({ path: join(outDir, shotName('/', lang, width, '__menu')), animations: 'disabled', caret: 'hide' });
+    }
+    await browser.close();
+  }
   console.log(`${readdirSync(outDir).filter((f) => f.endsWith('.png')).length} capturas em ${outDir}`);
 }
 
