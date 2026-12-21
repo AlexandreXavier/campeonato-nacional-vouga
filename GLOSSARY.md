@@ -95,3 +95,57 @@ _Evitar_: membro da tripulação, atleta, velejador
 **Timoneiro**:
 O **Tripulante** que leva o leme; cada **Tripulação** tem exatamente um.
 _Evitar_: skipper, comandante, helm
+
+## Condições
+
+**Campo de regatas**:
+A zona de água onde se disputam as regatas de um **Evento**. Pode abranger vários percursos.
+_Evitar_: sede, percurso
+
+**Condições**:
+O conjunto de observações e previsões meteorológicas e marítimas que ajudam as **Tripulações** a conhecer o **Campo de regatas** e a zona envolvente.
+_Evitar_: tempo (pode referir-se à meteorologia ou à hora)
+
+**Observação**:
+Uma medição feita por uma estação, boia ou marégrafo num local e a uma hora identificados.
+_Evitar_: previsão, valor em tempo real
+
+**Previsão**:
+Uma estimativa das **Condições** para um local e uma hora. Uma previsão guardada continua a ser uma estimativa depois de passar a hora a que se refere.
+_Evitar_: observação, medição
+
+**Agora**:
+A hora corrente no **Campo de regatas**. A última **Observação** disponível pode ser anterior a **Agora**.
+_Evitar_: em direto, última atualização
+
+**Histórico**:
+As **Condições** relativas a horas passadas, com distinção entre as **Observações** e os valores estimados pelos modelos.
+_Evitar_: medições (quando inclui estimativas)
+
+**Maré**:
+A variação periódica do nível da água. A altura da maré na Barra de Aveiro refere-se à Barra e pode ser diferente da altura no **Campo de regatas** à mesma hora.
+_Evitar_: corrente
+
+**Corrente**:
+O movimento horizontal da água, descrito pela velocidade em nós e pela direção para onde a água se desloca.
+_Evitar_: maré
+
+**Modelo de vento**:
+Um modelo meteorológico que estima a velocidade e a direção do vento para uma área e uma hora. Dois modelos podem dar previsões diferentes para o mesmo ponto e a mesma hora.
+_Evitar_: estação, observação
+
+**Centro do mapa**:
+O ponto a meio da área do mapa que fica visível entre os painéis. É o local de referência da **Previsão** consultada.
+_Evitar_: posição do velejador, estação mais próxima
+
+**Fluxo**:
+O fenómeno representado em movimento sobre o mapa, à escolha entre vento, **Corrente** e ondas. É possível desligar a animação dos três.
+_Evitar_: camada
+
+**Camadas**:
+Os elementos cartográficos que se podem mostrar ou ocultar em conjunto com o **Fluxo**, como a carta, as estações, a Barra, as marcas e o relevo.
+_Evitar_: fluxos
+
+**Vista**:
+O enquadramento das **Condições** que se pode partilhar, definido pelo **Centro do mapa**, nível de ampliação, hora, **Fluxo** e **Modelo de vento**.
+_Evitar_: captura de ecrã
