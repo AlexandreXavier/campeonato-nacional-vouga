@@ -9,13 +9,22 @@
     "visual:capture": "node scripts/visual.mjs capture",
     "visual:compare": "node scripts/visual.mjs compare visual/baseline visual/current visual/diff",
     "start": "next start -p 5274",
-    "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build'; else npm run build; fi"
+    "build:vercel": "if [ -n \"$CONVEX_DEPLOY_KEY\" ]; then npx convex deploy --cmd 'npm run build'; else npm run build; fi",
+    "predev": "node scripts/map-worker.mjs",
+    "prebuild": "node scripts/map-worker.mjs",
+    "test:condicoes": "tsx --test scripts/conditions.test.ts",
+    "check:condicoes": "node scripts/conditions-check.mjs"
   },
   "dependencies": {
     "@clerk/localizations": "4.29.2",
     "@clerk/nextjs": "^7.12.4",
     "convex": "^1.51.2",
+    "lucide-react": "^1.94.0",
+    "maplibre-contour": "^0.2.0",
+    "maplibre-gl": "^6.22.0",
+    "mediabunny": "^1.66.8",
     "next": "^16.5.1",
+    "pmtiles": "^4.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -27,7 +36,9 @@
     "pixelmatch": "^8.0.0",
     "playwright": "^1.65.2",
     "pngjs": "^7.0.0",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4.2.2",
+    "tsx": "^4.23.16",
     "typescript": "^7.0.2"
   },
   "browserslist": [

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { tr, useLang, type Bi, type DictKey } from '../i18n';
+import { enabled } from '../condicoes/enabled';
 import { EVENT } from '../content/site';
 import { ChevronDown, Menu, X } from './icons';
 
@@ -25,6 +26,7 @@ const NAV: NavItem[] = [
     to: '/informacao-velejadores',
     children: [
       { label: { pt: 'Informação aos velejadores', en: 'Sailor information' }, to: '/informacao-velejadores' },
+      ...(enabled ? [{ label: { pt: 'Condições', en: 'Conditions' }, to: '/condicoes' }] : []),
       { label: { pt: 'A Frota', en: 'The Fleet' }, to: '/frota' },
       { label: { pt: 'Perguntas frequentes', en: 'FAQ' }, to: '/faq' },
       { label: { pt: 'Inscrições', en: 'Entries' }, to: '/inscricoes' },
@@ -91,7 +93,7 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
+        scrolled || open || pathname === '/condicoes' ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 lg:px-8">
@@ -117,7 +119,7 @@ export function Header() {
               {item.children && (
                 <div className="invisible absolute left-0 top-full min-w-56 translate-y-1 border-t-2 border-accent bg-abyss/98 opacity-0 shadow-2xl backdrop-blur transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   {item.children.map((child) => (
-                    <Link key={child.to} href={child.to} className="block px-4 py-3 text-[13px] text-sand/85 hover:bg-sea/20 hover:text-accent">
+                    <Link key={child.to} href={child.to} prefetch={child.to === '/condicoes' ? false : undefined} className="block px-4 py-3 text-[13px] text-sand/85 hover:bg-sea/20 hover:text-accent">
                       {tr(child.label, lang)}
                     </Link>
                   ))}
@@ -182,7 +184,7 @@ function MobileNavItem({ item, label }: { item: NavItem; label: string }) {
       {item.children && expanded && (
         <div className="pb-3 pl-3">
           {item.children.map((child) => (
-            <Link key={child.to} href={child.to} className="block py-2 text-sm text-sand/70">
+            <Link key={child.to} href={child.to} prefetch={child.to === '/condicoes' ? false : undefined} className="block py-2 text-sm text-sand/70">
               {tr(child.label, lang)}
             </Link>
           ))}

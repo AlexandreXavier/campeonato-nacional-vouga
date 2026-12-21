@@ -17,3 +17,4 @@ graft/.graph/
 # Next.js
 /.next/
 next-env.d.ts
+/public/condicoes/map-worker.mjs

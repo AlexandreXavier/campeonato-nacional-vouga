@@ -1,0 +1,3628 @@
+{
+ "background": {
+  "night": [
+   "interpolate",
+   [
+    "linear"
+   ],
+   [
+    "zoom"
+   ],
+   6,
+   "#091A2A",
+   10,
+   "#18232C"
+  ],
+  "day": [
+   "interpolate",
+   [
+    "linear"
+   ],
+   [
+    "zoom"
+   ],
+   6,
+   "#F0F5F7",
+   10,
+   "#ECE7D8"
+  ],
+  "red": [
+   "interpolate",
+   [
+    "linear"
+   ],
+   [
+    "zoom"
+   ],
+   6,
+   "#000000",
+   10,
+   "#101010"
+  ]
+ },
+ "layers": [
+  {
+   "id": "water-ocean",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "water",
+   "filter": [
+    "==",
+    [
+     "get",
+     "kind"
+    ],
+    "ocean"
+   ]
+  },
+  {
+   "id": "@flow"
+  },
+  {
+   "id": "earth",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "earth",
+   "filter": [
+    "==",
+    [
+     "geometry-type"
+    ],
+    "Polygon"
+   ]
+  },
+  {
+   "id": "land-cover",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "landcover",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "literal",
+      [
+       "forest",
+       "grassland",
+       "scrub",
+       "farmland",
+       "urban_area",
+       "glacier",
+       "barren"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "land-use",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "landuse",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "in",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "literal",
+      [
+       "farmland",
+       "residential",
+       "glacier",
+       "bare_rock",
+       "forest",
+       "wood",
+       "park",
+       "garden",
+       "golf_course",
+       "recreation_ground",
+       "pitch",
+       "playground",
+       "cemetery",
+       "grave_yard",
+       "village_green",
+       "allotments",
+       "zoo",
+       "grass",
+       "grassland",
+       "meadow",
+       "heath",
+       "scrub",
+       "farmyard",
+       "orchard",
+       "vineyard",
+       "plant_nursery",
+       "commercial",
+       "retail",
+       "industrial",
+       "railway",
+       "school",
+       "university",
+       "college",
+       "hospital",
+       "aerodrome",
+       "pedestrian",
+       "brownfield",
+       "construction",
+       "quarry"
+      ]
+     ]
+    ]
+   ],
+   "minzoom": 5
+  },
+  {
+   "id": "terrain-shade",
+   "type": "hillshade",
+   "source": "dem-land",
+   "minzoom": 3.5
+  },
+  {
+   "id": "terrain-contour",
+   "type": "line",
+   "source": "contours",
+   "source-layer": "contour",
+   "filter": [
+    ">",
+    [
+     "get",
+     "elevation"
+    ],
+    0
+   ],
+   "minzoom": 8,
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
+   }
+  },
+  {
+   "id": "water-inland",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "water",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "!",
+     [
+      "in",
+      [
+       "get",
+       "kind"
+      ],
+      [
+       "literal",
+       [
+        "ocean",
+        "reef"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "hb-pier-area",
+   "type": "fill",
+   "source": "basemap",
+   "source-layer": "landuse",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "kind"
+     ],
+     "pier"
+    ]
+   ],
+   "minzoom": 13
+  },
+  {
+   "id": "water-river",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "water",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ]
+   ],
+   "minzoom": 10,
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "coast",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "earth",
+   "filter": [
+    "==",
+    [
+     "geometry-type"
+    ],
+    "Polygon"
+   ],
+   "layout": {
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "hb-pier",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "roads",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "kind_detail"
+     ],
+     "pier"
+    ]
+   ],
+   "minzoom": 13,
+   "layout": {
+    "line-cap": "butt",
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "road-minor",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "roads",
+   "filter": [
+    "in",
+    [
+     "get",
+     "kind"
+    ],
+    [
+     "literal",
+     [
+      "minor_road"
+     ]
+    ]
+   ],
+   "minzoom": 13,
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "road-major",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "roads",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "kind"
+     ],
+     "major_road"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ]
+   ],
+   "minzoom": 9,
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "road-highway",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "roads",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "kind"
+     ],
+     "highway"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ]
+   ],
+   "minzoom": 6,
+   "layout": {
+    "line-cap": "round",
+    "line-join": "round"
+   }
+  },
+  {
+   "id": "ferry",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "roads",
+   "filter": [
+    "==",
+    [
+     "get",
+     "kind"
+    ],
+    "ferry"
+   ],
+   "minzoom": 8
+  },
+  {
+   "id": "boundary",
+   "type": "line",
+   "source": "basemap",
+   "source-layer": "boundaries",
+   "filter": [
+    "==",
+    [
+     "get",
+     "kind"
+    ],
+    "country"
+   ]
+  },
+  {
+   "id": "label-water",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "water",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "has",
+     "name"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-label"
+    ],
+    "text-size": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "ocean",
+      "sea",
+      "strait"
+     ],
+     13,
+     "bay",
+     12,
+     11
+    ],
+    "text-letter-spacing": 0.06,
+    "text-max-width": 8,
+    "text-padding": 6,
+    "symbol-sort-key": [
+     "coalesce",
+     [
+      "get",
+      "min_zoom"
+     ],
+     20
+    ]
+   }
+  },
+  {
+   "id": "label-poi",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "pois",
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "literal",
+      [
+       "beach",
+       "peninsula",
+       "cape"
+      ]
+     ]
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ]
+   ],
+   "minzoom": 12,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-text"
+    ],
+    "text-size": 11,
+    "text-max-width": 8,
+    "text-padding": 8
+   }
+  },
+  {
+   "id": "label-place",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "places",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ],
+    [
+     "any",
+     [
+      "all",
+      [
+       "==",
+       [
+        "get",
+        "kind"
+       ],
+       "locality"
+      ],
+      [
+       "match",
+       [
+        "get",
+        "kind_detail"
+       ],
+       [
+        "city",
+        "town"
+       ],
+       false,
+       true
+      ]
+     ],
+     [
+      "all",
+      [
+       "==",
+       [
+        "get",
+        "kind"
+       ],
+       "neighbourhood"
+      ],
+      [
+       ">=",
+       [
+        "zoom"
+       ],
+       13
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-label"
+    ],
+    "text-max-width": 9,
+    "text-padding": 6,
+    "text-variable-anchor": [
+     "center",
+     "top",
+     "bottom"
+    ],
+    "text-radial-offset": 0.4,
+    "symbol-sort-key": [
+     "+",
+     [
+      "to-number",
+      [
+       "coalesce",
+       [
+        "get",
+        "sort_key"
+       ],
+       [
+        "get",
+        "min_zoom"
+       ],
+       20
+      ],
+      20
+     ],
+     [
+      "*",
+      0.001,
+      [
+       "to-number",
+       [
+        "length",
+        [
+         "to-string",
+         [
+          "coalesce",
+          [
+           "get",
+           "name"
+          ],
+          ""
+         ]
+        ]
+       ],
+       0
+      ]
+     ]
+    ],
+    "text-size": 11
+   }
+  },
+  {
+   "id": "label-island",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "earth",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "has",
+     "name"
+    ]
+   ],
+   "minzoom": 11,
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-text"
+    ],
+    "text-size": 11,
+    "text-max-width": 8,
+    "text-padding": 2,
+    "text-variable-anchor": [
+     "center",
+     "top",
+     "bottom",
+     "left",
+     "right",
+     "top-left",
+     "top-right",
+     "bottom-left",
+     "bottom-right"
+    ],
+    "text-radial-offset": 1.2
+   }
+  },
+  {
+   "id": "label-place-town",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "places",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "kind"
+     ],
+     "locality"
+    ],
+    [
+     "match",
+     [
+      "get",
+      "kind_detail"
+     ],
+     [
+      "city",
+      "town"
+     ],
+     true,
+     false
+    ],
+    [
+     "!",
+     [
+      "all",
+      [
+       "==",
+       [
+        "get",
+        "kind_detail"
+       ],
+       "city"
+      ],
+      [
+       ">=",
+       [
+        "coalesce",
+        [
+         "get",
+         "population_rank"
+        ],
+        0
+       ],
+       10
+      ]
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-label"
+    ],
+    "text-max-width": 9,
+    "text-padding": 6,
+    "text-variable-anchor": [
+     "center",
+     "top",
+     "bottom"
+    ],
+    "text-radial-offset": 0.4,
+    "symbol-sort-key": [
+     "+",
+     [
+      "to-number",
+      [
+       "coalesce",
+       [
+        "get",
+        "sort_key"
+       ],
+       [
+        "get",
+        "min_zoom"
+       ],
+       20
+      ],
+      20
+     ],
+     [
+      "*",
+      0.001,
+      [
+       "to-number",
+       [
+        "length",
+        [
+         "to-string",
+         [
+          "coalesce",
+          [
+           "get",
+           "name"
+          ],
+          ""
+         ]
+        ]
+       ],
+       0
+      ]
+     ]
+    ],
+    "text-size": [
+     "match",
+     [
+      "get",
+      "kind_detail"
+     ],
+     "city",
+     13,
+     12
+    ]
+   }
+  },
+  {
+   "id": "label-place-city",
+   "type": "symbol",
+   "source": "basemap",
+   "source-layer": "places",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "<=",
+     [
+      "coalesce",
+      [
+       "get",
+       "min_zoom"
+      ],
+      0
+     ],
+     [
+      "zoom"
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "kind"
+     ],
+     "locality"
+    ],
+    [
+     "all",
+     [
+      "==",
+      [
+       "get",
+       "kind_detail"
+      ],
+      "city"
+     ],
+     [
+      ">=",
+      [
+       "coalesce",
+       [
+        "get",
+        "population_rank"
+       ],
+       0
+      ],
+      10
+     ]
+    ]
+   ],
+   "layout": {
+    "text-field": [
+     "coalesce",
+     [
+      "get",
+      "name:en"
+     ],
+     [
+      "get",
+      "name"
+     ]
+    ],
+    "text-font": [
+     "archivo-label"
+    ],
+    "text-max-width": 9,
+    "text-padding": 6,
+    "text-variable-anchor": [
+     "center",
+     "top",
+     "bottom"
+    ],
+    "text-radial-offset": 0.4,
+    "symbol-sort-key": [
+     "+",
+     [
+      "to-number",
+      [
+       "coalesce",
+       [
+        "get",
+        "sort_key"
+       ],
+       [
+        "get",
+        "min_zoom"
+       ],
+       20
+      ],
+      20
+     ],
+     [
+      "*",
+      0.001,
+      [
+       "to-number",
+       [
+        "length",
+        [
+         "to-string",
+         [
+          "coalesce",
+          [
+           "get",
+           "name"
+          ],
+          ""
+         ]
+        ]
+       ],
+       0
+      ]
+     ]
+    ],
+    "text-size": 13
+   }
+  }
+ ],
+ "paint": {
+  "night": {
+   "water-ocean": {
+    "fill-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     "#091A2A",
+     10,
+     "#13364D"
+    ],
+    "fill-antialias": false,
+    "fill-opacity": 1,
+    "fill-opacity-transition": {
+     "duration": 300,
+     "delay": 0
+    }
+   },
+   "earth": {
+    "fill-color": "#18232C",
+    "fill-antialias": true
+   },
+   "land-cover": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "forest"
+     ],
+     "#132029",
+     [
+      "grassland"
+     ],
+     "#1A2630",
+     [
+      "scrub"
+     ],
+     "#18242C",
+     [
+      "farmland"
+     ],
+     "#1B2731",
+     [
+      "urban_area"
+     ],
+     "#1F2930",
+     [
+      "glacier"
+     ],
+     "#2A3742",
+     [
+      "barren"
+     ],
+     "#1F272D",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false,
+    "fill-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1,
+     7.5,
+     0,
+     8.5,
+     0,
+     9,
+     1
+    ]
+   },
+   "land-use": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "farmland",
+      "farmyard",
+      "orchard",
+      "vineyard",
+      "plant_nursery"
+     ],
+     "#1B2731",
+     [
+      "residential",
+      "commercial",
+      "retail",
+      "industrial",
+      "railway",
+      "school",
+      "university",
+      "college",
+      "hospital",
+      "aerodrome",
+      "pedestrian",
+      "brownfield",
+      "construction"
+     ],
+     "#1F2930",
+     [
+      "glacier"
+     ],
+     "#2A3742",
+     [
+      "bare_rock",
+      "quarry"
+     ],
+     "#1F272D",
+     [
+      "forest",
+      "wood"
+     ],
+     "#132029",
+     [
+      "park",
+      "garden",
+      "golf_course",
+      "recreation_ground",
+      "pitch",
+      "playground",
+      "cemetery",
+      "grave_yard",
+      "village_green",
+      "allotments",
+      "zoo"
+     ],
+     "#152430",
+     [
+      "grass",
+      "grassland",
+      "meadow",
+      "heath"
+     ],
+     "#1A2630",
+     [
+      "scrub"
+     ],
+     "#18242C",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false
+   },
+   "terrain-shade": {
+    "hillshade-method": "standard",
+    "hillshade-exaggeration": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     0.75,
+     2,
+     0.5,
+     5,
+     0.5,
+     8,
+     0.6,
+     11,
+     0.6,
+     12.5,
+     0.55
+    ],
+    "hillshade-illumination-direction": 315,
+    "hillshade-illumination-anchor": "map",
+    "hillshade-shadow-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     "rgba(0,0,0,0.845)",
+     5,
+     "rgba(0,0,0,0.65)"
+    ],
+    "hillshade-highlight-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     "rgba(151,166,174,0.39)",
+     5,
+     "rgba(151,166,174,0.3)"
+    ],
+    "hillshade-accent-color": "rgba(0,0,0,0)"
+   },
+   "terrain-contour": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     "#263743",
+     11,
+     "#464e54",
+     12,
+     [
+      "case",
+      [
+       "any",
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         100
+        ],
+        0
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         50
+        ],
+        0
+       ]
+      ],
+      "#7A8995",
+      "#687884"
+     ]
+    ],
+    "line-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.45,
+      0
+     ],
+     10,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.55,
+      0
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.6,
+      0
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      0
+     ],
+     13,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     13.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     14.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.7200000000000001,
+      0.63
+     ]
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      0.8,
+      0.6
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.75,
+      0.6
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1.3,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.75,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.6,
+      0.6
+     ]
+    ]
+   },
+   "water-inland": {
+    "fill-color": "#2D526B"
+   },
+   "hb-pier-area": {
+    "fill-color": "#3D3F43",
+    "fill-outline-color": "#63676E"
+   },
+   "water-river": {
+    "line-color": "#2D526B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.4,
+     14,
+     0.6,
+     16,
+     0.8
+    ]
+   },
+   "coast": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     "#B9C7D1",
+     3.5,
+     "#B9C7D1",
+     5.5,
+     "#5A5E64"
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     1.3,
+     3.5,
+     1.3,
+     5.5,
+     0.7,
+     10,
+     0.8,
+     13,
+     1,
+     16,
+     1.5
+    ]
+   },
+   "hb-pier": {
+    "line-color": "#3D3F43",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      2
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.45,
+     14,
+     0.9,
+     16,
+     3.6,
+     18,
+     14.4
+    ]
+   },
+   "road-minor": {
+    "line-color": "#404245",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.75,
+     16,
+     2,
+     18,
+     5
+    ]
+   },
+   "road-major": {
+    "line-color": "#44474A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     0.6,
+     12,
+     1,
+     16,
+     3,
+     18,
+     7
+    ]
+   },
+   "road-highway": {
+    "line-color": "#4B4E52",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     10,
+     1,
+     16,
+     4,
+     18,
+     9
+    ]
+   },
+   "ferry": {
+    "line-color": "#4C6272",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.6,
+     14,
+     1.2
+    ],
+    "line-dasharray": [
+     3,
+     3
+    ]
+   },
+   "boundary": {
+    "line-color": "#6A6E75",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     0.6,
+     12,
+     1.2
+    ],
+    "line-dasharray": [
+     4,
+     2,
+     1,
+     2
+    ]
+   },
+   "label-water": {
+    "text-color": "#86A3BA",
+    "text-halo-color": "#0A1219",
+    "text-halo-width": 1.4
+   },
+   "label-poi": {
+    "text-color": "#B3B7BD",
+    "text-halo-color": "#18232C",
+    "text-halo-width": 1.4
+   },
+   "label-place": {
+    "text-color": "#D4D7DB",
+    "text-halo-color": "#18232C",
+    "text-halo-width": 1.4
+   },
+   "label-island": {
+    "text-color": "#B3B7BD",
+    "text-halo-color": "#18232C",
+    "text-halo-width": 1.4
+   },
+   "label-place-town": {
+    "text-color": "#D4D7DB",
+    "text-halo-color": "#18232C",
+    "text-halo-width": 1.4
+   },
+   "label-place-city": {
+    "text-color": "#D4D7DB",
+    "text-halo-color": "#18232C",
+    "text-halo-width": 1.4
+   }
+  },
+  "day": {
+   "water-ocean": {
+    "fill-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     "#F0F5F7",
+     10,
+     "#D3E8F4"
+    ],
+    "fill-antialias": false,
+    "fill-opacity": 1,
+    "fill-opacity-transition": {
+     "duration": 300,
+     "delay": 0
+    }
+   },
+   "earth": {
+    "fill-color": "#ECE7D8",
+    "fill-antialias": true
+   },
+   "land-cover": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "forest"
+     ],
+     "#C3DBA8",
+     [
+      "grassland"
+     ],
+     "#DAE5C0",
+     [
+      "scrub"
+     ],
+     "#D3DEB6",
+     [
+      "farmland"
+     ],
+     "#E5E6CC",
+     [
+      "urban_area"
+     ],
+     "#E2DED3",
+     [
+      "glacier"
+     ],
+     "#F7F9F9",
+     [
+      "barren"
+     ],
+     "#E3DED0",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false,
+    "fill-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1,
+     7.5,
+     0,
+     8.5,
+     0,
+     9,
+     1
+    ]
+   },
+   "land-use": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "farmland",
+      "farmyard",
+      "orchard",
+      "vineyard",
+      "plant_nursery"
+     ],
+     "#E5E6CC",
+     [
+      "residential",
+      "commercial",
+      "retail",
+      "industrial",
+      "railway",
+      "school",
+      "university",
+      "college",
+      "hospital",
+      "aerodrome",
+      "pedestrian",
+      "brownfield",
+      "construction"
+     ],
+     "#E2DED3",
+     [
+      "glacier"
+     ],
+     "#F7F9F9",
+     [
+      "bare_rock",
+      "quarry"
+     ],
+     "#E3DED0",
+     [
+      "forest",
+      "wood"
+     ],
+     "#C3DBA8",
+     [
+      "park",
+      "garden",
+      "golf_course",
+      "recreation_ground",
+      "pitch",
+      "playground",
+      "cemetery",
+      "grave_yard",
+      "village_green",
+      "allotments",
+      "zoo"
+     ],
+     "#BCDDA2",
+     [
+      "grass",
+      "grassland",
+      "meadow",
+      "heath"
+     ],
+     "#DAE5C0",
+     [
+      "scrub"
+     ],
+     "#D3DEB6",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false
+   },
+   "terrain-shade": {
+    "hillshade-method": "standard",
+    "hillshade-exaggeration": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     0.65,
+     2,
+     0.42,
+     3.5,
+     0.5,
+     5,
+     0.5,
+     8,
+     0.6,
+     11,
+     0.6,
+     12.5,
+     0.55
+    ],
+    "hillshade-illumination-direction": 315,
+    "hillshade-illumination-anchor": "map",
+    "hillshade-shadow-color": "rgba(64,65,49,0.55)",
+    "hillshade-highlight-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     2,
+     "rgba(255,255,244,0.5)",
+     3.5,
+     "rgba(255,255,244,0.65)"
+    ],
+    "hillshade-accent-color": "rgba(0,0,0,0)"
+   },
+   "terrain-contour": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     11,
+     "#76745e",
+     12,
+     [
+      "case",
+      [
+       "any",
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         100
+        ],
+        0
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         50
+        ],
+        0
+       ]
+      ],
+      "#6F6951",
+      "#8A836B"
+     ]
+    ],
+    "line-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.4,
+      0
+     ],
+     10,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.5,
+      0
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.55,
+      0
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      0
+     ],
+     13,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     13.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     14.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.7200000000000001,
+      0.63
+     ]
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      0.8,
+      0.6
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.75,
+      0.6
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1.3,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.75,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.6,
+      0.6
+     ]
+    ]
+   },
+   "water-inland": {
+    "fill-color": "#D3E8F4"
+   },
+   "hb-pier-area": {
+    "fill-color": "#DAD3BF",
+    "fill-outline-color": "#A69E82"
+   },
+   "water-river": {
+    "line-color": "#B9DAEC",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.4,
+     14,
+     0.6,
+     16,
+     0.8
+    ]
+   },
+   "coast": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     "#6F6A57",
+     3.5,
+     "#6F6A57",
+     5.5,
+     "#A69E82"
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     1.3,
+     3.5,
+     1.3,
+     5.5,
+     0.7,
+     10,
+     0.8,
+     13,
+     1,
+     16,
+     1.5
+    ]
+   },
+   "hb-pier": {
+    "line-color": "#DAD3BF",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      2
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.45,
+     14,
+     0.9,
+     16,
+     3.6,
+     18,
+     14.4
+    ]
+   },
+   "road-minor": {
+    "line-color": "#CCC0A1",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.75,
+     16,
+     2,
+     18,
+     5
+    ]
+   },
+   "road-major": {
+    "line-color": "#C6B895",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     0.6,
+     12,
+     1,
+     16,
+     3,
+     18,
+     7
+    ]
+   },
+   "road-highway": {
+    "line-color": "#BDAF87",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     10,
+     1,
+     16,
+     4,
+     18,
+     9
+    ]
+   },
+   "ferry": {
+    "line-color": "#6E93AE",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.6,
+     14,
+     1.2
+    ],
+    "line-dasharray": [
+     3,
+     3
+    ]
+   },
+   "boundary": {
+    "line-color": "#8C8570",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     0.6,
+     12,
+     1.2
+    ],
+    "line-dasharray": [
+     4,
+     2,
+     1,
+     2
+    ]
+   },
+   "label-water": {
+    "text-color": "#22608A",
+    "text-halo-color": "#D3E8F4",
+    "text-halo-width": 1.4
+   },
+   "label-poi": {
+    "text-color": "#5A5543",
+    "text-halo-color": "#ECE7D8",
+    "text-halo-width": 1.4
+   },
+   "label-place": {
+    "text-color": "#3D3A2F",
+    "text-halo-color": "#ECE7D8",
+    "text-halo-width": 1.4
+   },
+   "label-island": {
+    "text-color": "#5A5543",
+    "text-halo-color": "#ECE7D8",
+    "text-halo-width": 1.4
+   },
+   "label-place-town": {
+    "text-color": "#3D3A2F",
+    "text-halo-color": "#ECE7D8",
+    "text-halo-width": 1.4
+   },
+   "label-place-city": {
+    "text-color": "#3D3A2F",
+    "text-halo-color": "#ECE7D8",
+    "text-halo-width": 1.4
+   }
+  },
+  "red": {
+   "water-ocean": {
+    "fill-color": "#000000",
+    "fill-antialias": false,
+    "fill-opacity": 1,
+    "fill-opacity-transition": {
+     "duration": 300,
+     "delay": 0
+    }
+   },
+   "earth": {
+    "fill-color": "#101010",
+    "fill-antialias": true
+   },
+   "land-cover": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "forest"
+     ],
+     "#0C0C0C",
+     [
+      "grassland"
+     ],
+     "#121212",
+     [
+      "scrub"
+     ],
+     "#101010",
+     [
+      "farmland"
+     ],
+     "#121212",
+     [
+      "urban_area"
+     ],
+     "#161616",
+     [
+      "glacier"
+     ],
+     "#202020",
+     [
+      "barren"
+     ],
+     "#141414",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false,
+    "fill-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     1,
+     7.5,
+     0,
+     8.5,
+     0,
+     9,
+     1
+    ]
+   },
+   "land-use": {
+    "fill-color": [
+     "match",
+     [
+      "get",
+      "kind"
+     ],
+     [
+      "farmland",
+      "farmyard",
+      "orchard",
+      "vineyard",
+      "plant_nursery"
+     ],
+     "#121212",
+     [
+      "residential",
+      "commercial",
+      "retail",
+      "industrial",
+      "railway",
+      "school",
+      "university",
+      "college",
+      "hospital",
+      "aerodrome",
+      "pedestrian",
+      "brownfield",
+      "construction"
+     ],
+     "#161616",
+     [
+      "glacier"
+     ],
+     "#202020",
+     [
+      "bare_rock",
+      "quarry"
+     ],
+     "#141414",
+     [
+      "forest",
+      "wood"
+     ],
+     "#0C0C0C",
+     [
+      "park",
+      "garden",
+      "golf_course",
+      "recreation_ground",
+      "pitch",
+      "playground",
+      "cemetery",
+      "grave_yard",
+      "village_green",
+      "allotments",
+      "zoo"
+     ],
+     "#0E0E0E",
+     [
+      "grass",
+      "grassland",
+      "meadow",
+      "heath"
+     ],
+     "#121212",
+     [
+      "scrub"
+     ],
+     "#101010",
+     "rgba(0,0,0,0)"
+    ],
+    "fill-antialias": false
+   },
+   "terrain-shade": {
+    "hillshade-method": "standard",
+    "hillshade-exaggeration": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     0.75,
+     2,
+     0.5,
+     5,
+     0.5,
+     8,
+     0.6,
+     11,
+     0.6,
+     12.5,
+     0.55
+    ],
+    "hillshade-illumination-direction": 315,
+    "hillshade-illumination-anchor": "map",
+    "hillshade-shadow-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     "rgba(0,0,0,0.845)",
+     5,
+     "rgba(0,0,0,0.65)"
+    ],
+    "hillshade-highlight-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     "rgba(151,166,174,0.13)",
+     5,
+     "rgba(151,166,174,0.1)"
+    ],
+    "hillshade-accent-color": "rgba(0,0,0,0)"
+   },
+   "terrain-contour": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     "#1C1C1C",
+     11,
+     "#262626",
+     12,
+     [
+      "case",
+      [
+       "any",
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         100
+        ],
+        0
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         50
+        ],
+        0
+       ]
+      ],
+      "#3C3C3C",
+      "#303030"
+     ]
+    ],
+    "line-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.45,
+      0
+     ],
+     10,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        200
+       ],
+       0
+      ],
+      0.55,
+      0
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.6,
+      0
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      0
+     ],
+     13,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     13.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      0
+     ],
+     14.75,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.81,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.7200000000000001,
+      0.63
+     ]
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      0.8,
+      0.6
+     ],
+     11,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      0.75,
+      0.6
+     ],
+     12,
+     [
+      "case",
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        500
+       ],
+       0
+      ],
+      1.3,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       0
+      ],
+      1,
+      [
+       "==",
+       [
+        "%",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       0
+      ],
+      0.9,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        100
+       ],
+       [
+        "==",
+        [
+         "%",
+         [
+          "get",
+          "elevation"
+         ],
+         10
+        ],
+        0
+       ]
+      ],
+      0.75,
+      [
+       "all",
+       [
+        "<",
+        [
+         "get",
+         "elevation"
+        ],
+        50
+       ],
+       [
+        "!",
+        [
+         "==",
+         [
+          "%",
+          [
+           "get",
+           "elevation"
+          ],
+          10
+         ],
+         0
+        ]
+       ]
+      ],
+      0.6,
+      0.6
+     ]
+    ]
+   },
+   "water-inland": {
+    "fill-color": "#000000"
+   },
+   "hb-pier-area": {
+    "fill-color": "#2A2A2A",
+    "fill-outline-color": "#5A5A5A"
+   },
+   "water-river": {
+    "line-color": "#2A2A2A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     10,
+     0.4,
+     14,
+     0.6,
+     16,
+     0.8
+    ]
+   },
+   "coast": {
+    "line-color": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     "#C8C8C8",
+     3.5,
+     "#C8C8C8",
+     5.5,
+     "#8C8C8C"
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     1,
+     1.3,
+     3.5,
+     1.3,
+     5.5,
+     0.7,
+     10,
+     0.8,
+     13,
+     1,
+     16,
+     1.5
+    ]
+   },
+   "hb-pier": {
+    "line-color": "#2A2A2A",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      2
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.45,
+     14,
+     0.9,
+     16,
+     3.6,
+     18,
+     14.4
+    ]
+   },
+   "road-minor": {
+    "line-color": "#2F2F2F",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     13,
+     0.75,
+     16,
+     2,
+     18,
+     5
+    ]
+   },
+   "road-major": {
+    "line-color": "#343434",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     9,
+     0.6,
+     12,
+     1,
+     16,
+     3,
+     18,
+     7
+    ]
+   },
+   "road-highway": {
+    "line-color": "#3B3B3B",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     6,
+     0.6,
+     10,
+     1,
+     16,
+     4,
+     18,
+     9
+    ]
+   },
+   "ferry": {
+    "line-color": "#3A3A3A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     8,
+     0.6,
+     14,
+     1.2
+    ],
+    "line-dasharray": [
+     3,
+     3
+    ]
+   },
+   "boundary": {
+    "line-color": "#4A4A4A",
+    "line-width": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     4,
+     0.6,
+     12,
+     1.2
+    ],
+    "line-dasharray": [
+     4,
+     2,
+     1,
+     2
+    ]
+   },
+   "label-water": {
+    "text-color": "#EEEEEE",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   },
+   "label-poi": {
+    "text-color": "#E0E0E0",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   },
+   "label-place": {
+    "text-color": "#FFFFFF",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   },
+   "label-island": {
+    "text-color": "#E0E0E0",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   },
+   "label-place-town": {
+    "text-color": "#FFFFFF",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   },
+   "label-place-city": {
+    "text-color": "#FFFFFF",
+    "text-halo-color": "#000000",
+    "text-halo-width": 1.4
+   }
+  }
+ }
+}
