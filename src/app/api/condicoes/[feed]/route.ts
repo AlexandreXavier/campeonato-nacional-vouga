@@ -38,7 +38,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ feed: s
   try {
     const request = inFlight.get(id) ?? read().finally(() => inFlight.delete(id));
     inFlight.set(id, request);
-    return Response.json(await request, { headers: { 'Cache-Control': 'public, max-age=30, s-maxage=60' } });
+    const packet = await request;
+    // Don't cache the stale response while Next revalidates it in the background.
+    const cache = nowSeconds() - packet.updated >= cadence(id) ? 'no-store' : 'public, max-age=30, s-maxage=60';
+    return Response.json(packet, { headers: { 'Cache-Control': cache } });
   } catch (error) {
     console.warn('Condições', id, error instanceof Error ? error.message : 'unavailable');
     if (error instanceof FeedLimited) {

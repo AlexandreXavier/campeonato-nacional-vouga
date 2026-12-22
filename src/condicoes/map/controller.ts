@@ -81,6 +81,7 @@ export function attach(
   };
   map.on('moveend', moved);
   const ready = () => {
+    if (loaded) return;
     loaded = true;
     visibleGroups = undefined;
     symbols();
@@ -93,12 +94,13 @@ export function attach(
   map.on('webglcontextlost', () => {
     loaded = false;
     flow?.detach();
+    flow = undefined;
     status('lost');
   });
   map.on('webglcontextrestored', () => {
-    flow = undefined;
-    if (map.getLayer('flow')) map.removeLayer('flow');
-    ready();
+    // MapLibre restores the style asynchronously and omits custom layers.
+    if (map.isStyleLoaded()) ready();
+    else map.once('style.load', ready);
   });
   const observer = new ResizeObserver(() => map.resize());
   observer.observe(el);

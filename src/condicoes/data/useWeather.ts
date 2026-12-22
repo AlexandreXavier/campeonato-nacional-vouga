@@ -34,12 +34,15 @@ export function useWeather() {
       busy = new Set<Feed>(),
       due = new Map<Feed, number>();
     const retry = new Map<Feed, number>();
+    const rechecks = new Map<Feed, ReturnType<typeof setTimeout>>();
     const load = async (id: Feed, force: boolean) => {
       if (disposed || (retry.get(id) ?? 0) > nowSeconds()) return;
       if (busy.has(id) || (!force && (due.get(id) ?? 0) > nowSeconds())) return;
       busy.add(id);
       try {
-        const r = await fetch('/api/condicoes/' + id, { signal: controller.signal });
+        const r = await fetch('/api/condicoes/' + id, {
+          signal: controller.signal,
+        });
         if (!r.ok) {
           const delay = Number(r.headers.get('retry-after'));
           if (delay > 0) retry.set(id, nowSeconds() + delay);
@@ -49,6 +52,21 @@ export function useWeather() {
         if (p.id !== id || !p.updated || !p.data) throw Error();
         if (disposed) return;
         due.set(id, Math.max(nowSeconds() + 65, p.updated + cadence(id)));
+        // A first visit after inactivity can trigger a background revalidation.
+        // Check once more, then fall back to normal polling if the source is down.
+        if (nowSeconds() - p.updated >= cadence(id)) {
+          if (!rechecks.has(id)) {
+            rechecks.set(
+              id,
+              setTimeout(() => {
+                if (!disposed && navigator.onLine) void load(id, true);
+              }, 5000),
+            );
+          }
+        } else {
+          clearTimeout(rechecks.get(id));
+          rechecks.delete(id);
+        }
         set((prev) => (prev[id]?.updated === p.updated ? prev : { ...prev, [id]: p }));
         setFailed((prev) => (prev.includes(id) ? prev.filter((k) => k !== id) : prev));
       } catch {
@@ -102,6 +120,7 @@ export function useWeather() {
       disposed = true;
       clearTimeout(start);
       clearInterval(tick);
+      rechecks.forEach((timer) => clearTimeout(timer));
       controller.abort();
       removeEventListener('online', resume);
       removeEventListener('offline', resume);
