@@ -1,6 +1,8 @@
 # Condições do campo de regatas
 
-Status: ready-for-agent
+Status: needs-info
+
+[Validação no Firefox e condições para publicar](validacao.md)
 
 Uma Tripulação deve poder consultar o vento no campo de regatas, comparar a previsão para a hora da largada e partilhar a mesma Vista com outra pessoa. O [glossário](../../GLOSSARY.md) define os termos usados. A [ADR 0004](../../docs/adr/0004-condicoes-do-campo-de-regatas.md) fixa o âmbito público e a [ADR 0005](../../docs/adr/0005-integracao-e-atualizacao-das-condicoes.md) descreve a integração e a atualização das fontes.
 

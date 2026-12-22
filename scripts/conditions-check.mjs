@@ -1,11 +1,15 @@
-import { chromium } from 'playwright';
+import { chromium, firefox } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 
 const base = process.argv[2] || 'http://localhost:5274';
 const out = process.argv[3] || 'visual/conditions';
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+const useFirefox = process.env.BROWSER === 'firefox';
+const browser = useFirefox
+  ? await firefox.launch({ headless: false })
+  : await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+console.log(browser.browserType().name(), browser.version());
 const errors = [];
 async function setup(width, height, lang = 'pt', noGL = false) {
   const context = await browser.newContext({
@@ -25,13 +29,25 @@ async function setup(width, height, lang = 'pt', noGL = false) {
   const page = await context.newPage();
   page.setDefaultTimeout(22000);
   page.on('pageerror', (err) => errors.push(err.message));
-  if (noGL)
+  let staleFirstRead = false;
+  if (noGL) {
+    // Simulate the cached packet returned on the first visit after a long break.
+    await page.route('**/api/condicoes/icon_eu', async (route) => {
+      const response = await route.fetch();
+      const packet = await response.json();
+      if (!staleFirstRead) {
+        packet.updated -= 4 * 3600;
+        staleFirstRead = true;
+      }
+      await route.fulfill({ response, json: packet });
+    });
     await page.addInitScript(() => {
       const original = HTMLCanvasElement.prototype.getContext;
       HTMLCanvasElement.prototype.getContext = function (name, ...args) {
         return name.startsWith('webgl') ? null : original.call(this, name, ...args);
       };
     });
+  }
   await page.goto(base + '/condicoes', { waitUntil: 'domcontentloaded' });
   await page.locator('.wx').waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), lang === 'en' ? 'en' : 'pt-PT');
@@ -59,7 +75,7 @@ try {
       'gfs_seamless',
     ]) {
       await page.locator('.wx-model select').selectOption(model);
-      await page.waitForTimeout(200);
+      await page.locator('.wx-target').filter({ hasText: /\d/ }).waitFor({ state: 'attached' });
       readings.push(await page.locator('.wx-target').innerText());
     }
     console.log('Wind', readings);
@@ -106,7 +122,9 @@ try {
     await page.context().grantPermissions([]);
     await button('Localização GPS');
     await page.locator('.wx-error').filter({ hasText: 'Localização indisponível' }).click();
-    await page.context().grantPermissions(['geolocation', 'clipboard-read', 'clipboard-write']);
+    await page
+      .context()
+      .grantPermissions(useFirefox ? ['geolocation'] : ['geolocation', 'clipboard-read', 'clipboard-write']);
     await page.context().setGeolocation({ latitude: 40.633126, longitude: -8.747129 });
     const sent = [];
     page.on('request', (req) => sent.push(req.url() + ' ' + req.postData()));
@@ -116,8 +134,18 @@ try {
     assert(!sent.some((s) => s.includes('40.633126') || s.includes('-8.747129')));
     await button('Partilhar');
     await page.locator('.wx-preview').waitFor();
+    // Firefox requires an interactive paste prompt to read the system clipboard.
+    if (useFirefox)
+      await page.evaluate(() => {
+        const write = navigator.clipboard.writeText.bind(navigator.clipboard);
+        navigator.clipboard.writeText = async (value) => {
+          await write(value);
+          window.copiedView = value;
+        };
+      });
     await page.getByText('Copiar ligação desta vista').click();
-    const link = await page.evaluate(() => navigator.clipboard.readText());
+    if (useFirefox) await page.waitForFunction(() => !!window.copiedView);
+    const link = await page.evaluate(() => window.copiedView ?? navigator.clipboard.readText());
     assert(link.includes('model=gfs_seamless') && link.includes('at='));
     await page.locator('dialog select').first().selectOption('1:1');
     await page.locator('dialog select').last().selectOption('540');
@@ -140,6 +168,20 @@ try {
     await page.goto(link);
     await page.locator('.wx-model select').waitFor();
     assert.equal(await page.locator('.wx-model select').inputValue(), 'gfs_seamless');
+    const canLoseContext = await page.evaluate(() => {
+      const gl = document.querySelector('.wx-map canvas').getContext('webgl2');
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (!ext) return false;
+      ext.loseContext();
+      setTimeout(() => ext.restoreContext(), 1500);
+      return true;
+    });
+    if (canLoseContext) {
+      await page.locator('.wx-lost').waitFor();
+      await page.locator('.wx-lost').waitFor({ state: 'hidden' });
+      await page.locator('.wx-target').filter({ hasText: /\d/ }).waitFor({ state: 'attached' });
+      console.log('Context restore OK');
+    }
     await page.context().close();
   }
   for (const [width, height] of [
