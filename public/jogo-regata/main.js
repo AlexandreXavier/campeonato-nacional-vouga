@@ -87,7 +87,9 @@ function newRace(demo = false) {
 }
 
 // ---------- comandos ----------
-const keys = new Set(), touch = { left: false, right: false, ease: false, trim: false };
+const keys = new Set(), touch = { ease: false, trim: false };
+// roda do leme: ao girá-la, o leme vai atrás dela à mesma velocidade com que ia atrás das setas; largada, volta ao meio
+const LOCK = 100 * D, wheel = { held: false, turn: 0, shown: null };
 function act(name) {
   if (mode !== 'race' || !race) return;
   const b = race.player;
@@ -120,6 +122,17 @@ for (const el of document.querySelectorAll('[data-hold]')) {
   el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); touch[k] = true; });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => (touch[k] = false));
 }
+{
+  const el = $('wheel'); let id = null, last = null;
+  const at = e => { const r = el.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2; return { x, a: Math.atan2(y, x), far: Math.hypot(x, y) > r.width * 0.16, R: r.width / 2 }; };
+  el.addEventListener('pointerdown', e => { if (id !== null) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture(id); last = at(e); wheel.held = true; wheel.turn = race.player.rudder * LOCK; el.classList.add('held'); });
+  el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const p = at(e); wheel.turn = clamp(wheel.turn + (p.far && last.far ? wrap(p.a - last.a) : (p.x - last.x) / p.R), -LOCK, LOCK); last = p; });   // junto ao centro conta só o movimento para os lados
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; wheel.held = false; el.classList.remove('held'); });
+}
+function drawWheel(b) {
+  const a = Math.round((wheel.held ? wheel.turn : b.rudder * LOCK) / D * 2) / 2; if (a === wheel.shown) return; wheel.shown = a;
+  $('rim').style.transform = `rotate(${a}deg)`; $('wheel').setAttribute('aria-valuenow', Math.round(a / LOCK * D * 100));
+}
 for (const el of document.querySelectorAll('[data-act]')) el.addEventListener('click', () => { const a = el.dataset.act; a === 'cam' ? nextCam() : a === 'pause' ? setPause(true) : a === 'sound' ? setSound(!opts.sound) : act(a); el.blur(); });
 const pointers = new Map();
 $('view').addEventListener('pointerdown', e => { pointers.set(e.pointerId, [e.clientX, e.clientY]); $('view').setPointerCapture(e.pointerId); });
@@ -138,7 +151,7 @@ addEventListener('wheel', e => { if (e.target.id === 'view') e.preventDefault();
 // ---------- menu ----------
 function show(id) {
   for (const s of ['menu', 'pause', 'results']) $(s).hidden = s !== id;
-  $('hud').hidden = mode === 'menu'; zone();
+  $('hud').hidden = id !== null; zone();   // os painéis são transparentes: com um aberto, os comandos escondem-se
 }
 function setSound(on) {
   opts.sound = on ? 1 : 0; store.set('vouga-opts', JSON.stringify(opts)); audio.set(on);
@@ -210,8 +223,8 @@ function drawMap() {
   const c = map.canvas, w = c.width, h = c.height, x0 = SHORE_W - 12, x1 = SHORE_E + 12, z0 = -265, z1 = 75;
   const s = Math.min(w / (x1 - x0), h / (z1 - z0)), X = x => (x - x0) * s + (w - (x1 - x0) * s) / 2, Y = z => (z - z0) * s + (h - (z1 - z0) * s) / 2;
   map.clearRect(0, 0, w, h);
-  map.fillStyle = '#072142'; map.fillRect(0, 0, w, h);
-  map.fillStyle = '#35684a'; map.fillRect(0, 0, X(SHORE_W), h); map.fillRect(X(SHORE_E), 0, w - X(SHORE_E), h);
+  map.fillStyle = 'rgba(2,12,34,.30)'; map.fillRect(0, 0, w, h);
+  map.fillStyle = 'rgba(102,190,123,.34)'; map.fillRect(0, 0, X(SHORE_W), h); map.fillRect(X(SHORE_E), 0, w - X(SHORE_E), h);
   for (const [bx, bz, r] of BANKS) { map.fillStyle = 'rgba(214,190,120,.4)'; map.beginPath(); map.arc(X(bx), Y(bz), r * s * 0.62, 0, 7); map.fill(); }
   for (const p of race.wind.puffs) { map.fillStyle = p.k > 0 ? 'rgba(0,8,20,.34)' : 'rgba(180,220,235,.13)'; map.beginPath(); map.arc(X(p.x), Y(p.z), p.r * s * 0.85, 0, 7); map.fill(); }
   map.strokeStyle = '#fff'; map.setLineDash([5, 4]); map.lineWidth = 2; map.beginPath(); map.moveTo(X(LINE.a.x), Y(0)); map.lineTo(X(LINE.b.x), Y(0)); map.stroke(); map.setLineDash([]);
@@ -229,9 +242,9 @@ function drawMap() {
 }
 const dial = $('dial').getContext('2d');
 function drawDial(b) {
-  const w = dial.canvas.width, r = w / 2 - 6;
-  dial.clearRect(0, 0, w, w); dial.save(); dial.translate(w / 2, w / 2);
-  dial.fillStyle = 'rgba(2,12,34,.92)'; dial.beginPath(); dial.arc(0, 0, r, 0, 7); dial.fill(); dial.strokeStyle = '#f9fdfd'; dial.lineWidth = 3; dial.stroke();
+  const k = dial.canvas.width / 220, w = 220, r = w / 2 - 4;
+  dial.setTransform(k, 0, 0, k, 0, 0); dial.clearRect(0, 0, w, w); dial.save(); dial.translate(w / 2, w / 2);
+  dial.fillStyle = 'rgba(2,12,34,.22)'; dial.beginPath(); dial.arc(0, 0, r, 0, 7); dial.fill(); dial.strokeStyle = 'rgba(255,255,255,.55)'; dial.lineWidth = 1.5; dial.stroke(); dial.shadowColor = 'rgba(2,12,34,.9)'; dial.shadowBlur = 5 * k;
   const arc = (a0, a1, col, lw = 9) => { dial.strokeStyle = col; dial.lineWidth = lw; dial.beginPath(); dial.arc(0, 0, r - 6, a0 - Math.PI / 2, a1 - Math.PI / 2); dial.stroke(); };
   arc(b.twa - 30 * D, b.twa + 30 * D, '#c2410c'); arc(b.twa + 39 * D, b.twa + 50 * D, '#66be7b'); arc(b.twa - 50 * D, b.twa - 39 * D, '#66be7b');
   const needle = (a, col, len, wd) => { dial.save(); dial.rotate(a); dial.fillStyle = col; dial.beginPath(); dial.moveTo(0, -r + 2); dial.lineTo(wd, -r + len); dial.lineTo(-wd, -r + len); dial.fill(); dial.restore(); };
@@ -240,16 +253,16 @@ function drawDial(b) {
   const t = race.course[b.leg] === 'W' ? MARK_W : race.course[b.leg] === 'L' ? MARK_L : { x: 0, z: 0 };
   if (b.finish === null) needle(Math.atan2(t.x - b.x, -(t.z - b.z)) - b.psi, '#ff8a3d', 24, 7);
   dial.fillStyle = '#fff'; dial.textAlign = 'center';
-  dial.font = '600 40px "Oswald", sans-serif'; dial.fillText((b.speed / KN).toFixed(1), 0, 4);
-  dial.font = '400 14px "Oswald", sans-serif'; dial.fillStyle = '#66be7b'; dial.fillText('nós', 0, 22);
-  dial.fillStyle = '#fff'; dial.font = '500 17px "Oswald", sans-serif'; dial.fillText(`${Math.abs(b.twa / D).toFixed(0)}° ao vento`, 0, 46);
+  dial.font = '600 50px "Oswald", sans-serif'; dial.fillText((b.speed / KN).toFixed(1), 0, 6);
+  dial.font = '500 17px "Oswald", sans-serif'; dial.fillStyle = '#8fe0a3'; dial.fillText('nós', 0, 28);
+  dial.fillStyle = '#fff'; dial.font = '500 21px "Oswald", sans-serif'; dial.fillText(`${Math.abs(b.twa / D).toFixed(0)}° ao vento`, 0, 56);
   dial.restore();
 }
-let hudT = 0, dialT = 0;
+let hudT = 0, dialT = 0, zoneT = 0;
 function hud(dt) {
   const b = race.player;
-  dialT -= dt; if (dialT <= 0) { dialT = level > 1 ? 0 : 0.08; drawDial(b); }
-  hudT -= dt; if (hudT > 0) return; hudT = 0.15;
+  drawWheel(b); dialT -= dt; if (dialT <= 0) { dialT = level > 1 ? 0 : 0.08; drawDial(b); }
+  hudT -= dt; if (hudT > 0) return; hudT = 0.15; if (++zoneT % 8 === 1) zone();
   drawMap();
   $('clock').textContent = race.t < 0 ? '-' + fmt(-race.t + 0.999) : fmt(b.finish ?? race.t);
   $('clock').classList.toggle('pre', race.t < 0);
@@ -314,8 +327,9 @@ function updateCamera(dt) {
 // ---------- ciclo ----------
 function input(dt) {
   const b = race.player; if (b.auto) return;
-  const dir = (keys.has('ArrowRight') || keys.has('KeyD') || touch.right ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') || touch.left ? 1 : 0);
-  if (dir) { b.pilot = null; b.rudder = clamp(b.rudder + dir * dt * 4, -1, 1); if (Math.sign(b.rudder) !== dir) b.rudder = dir * 0.2; }
+  const dir = (keys.has('ArrowRight') || keys.has('KeyD') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('KeyA') ? 1 : 0);
+  if (wheel.held) { b.pilot = null; const want = wheel.turn / LOCK; b.rudder += clamp(want - b.rudder, -dt * 4, dt * 4); }
+  else if (dir) { b.pilot = null; b.rudder = clamp(b.rudder + dir * dt * 4, -1, 1); if (Math.sign(b.rudder) !== dir) b.rudder = dir * 0.2; }
   else if (!b.pilot) b.rudder *= Math.max(0, 1 - dt * 8);
   const trim = (keys.has('KeyW') || keys.has('ArrowUp') || touch.trim ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') || touch.ease ? 1 : 0);
   if (trim) { b.autoTrim = false; b.sheet = clamp(Math.min(b.sheet, Math.max(b.boom, 0.07)) - trim * dt * 0.7, 3 * D, 88 * D); }
@@ -349,7 +363,7 @@ function sync(dt) {
   if (banner > 0) { banner -= dt; if (banner <= 0) $('msg').classList.remove('on'); }
   audio.update(b.speed / KN, u.uSea.value, ocean.slam);
 }
-function zone() { tv.avoid($('hud').hidden ? [] : ['top', 'board-panel', 'map', 'tools', 'dial', 'steer-l', 'steer-r', 'acts', 'stats'].map(id => { const r = $(id).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })); }   // etiquetas nunca por baixo dos botões
+function zone() { tv.avoid($('hud').hidden ? [] : ['top', 'board-panel', 'map', 'tools', 'wheel', 'acts', 'stats'].map(id => { const r = $(id).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })); }   // etiquetas nunca por baixo dos botões
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); tv.resize(w, h, level ? 2 : 1); zone(); ocean.spray.uH.value = h * pixelRatio * 0.5;
