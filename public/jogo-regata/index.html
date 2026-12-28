@@ -5,80 +5,81 @@
 <title>Campeonato Nacional Vouga</title>
 <link rel="icon" href="/brand/favicon-64.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-  :root { --ink:#eaf4fa; --dim:#9fc0d4; --glass:rgba(8,22,34,.74); --line:rgba(255,255,255,.14); --gold:#ffd23f; --wine:#7a1626; }
+  /* Mesmas cores e fontes do site (src/styles.css): azul-marinho, verde da APCV e branco, cantos retos. */
+  :root { --abyss:oklch(16% .05 258); --ink:oklch(25% .07 256); --sea:oklch(47% .11 245); --accent:oklch(73% .13 150); --accent-strong:oklch(52% .13 150); --paper:oklch(99% .004 200); --sand:oklch(96.5% .012 180); --mist:oklch(93% .01 230); --slate:oklch(50% .025 250); --display:'Oswald', 'Arial Narrow', sans-serif; --shadow:0 8px 24px rgba(2,12,34,.22); }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; overflow:hidden; background:#0b2233; color:var(--ink); font:15px/1.4 Barlow, system-ui, sans-serif; -webkit-user-select:none; user-select:none; }
+  html,body { height:100%; overflow:hidden; background:var(--abyss); color:var(--ink); font:14px/1.45 Inter, system-ui, sans-serif; -webkit-font-smoothing:antialiased; -webkit-user-select:none; user-select:none; }
   #view { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
   [hidden] { display:none !important; }
-  h1,h2,.num,#clock,#pos { font-family:'Barlow Condensed', system-ui, sans-serif; }
-  .panel { background:var(--glass); border:1px solid var(--line); border-radius:10px; backdrop-filter:blur(8px); }
-  button { font:600 15px 'Barlow Condensed', system-ui, sans-serif; letter-spacing:.02em; color:var(--ink); background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:8px; padding:9px 13px; cursor:pointer; touch-action:none; }
-  button:hover { background:rgba(255,255,255,.17); }
-  button:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
-  button[aria-pressed="true"] { background:var(--gold); color:#14212b; border-color:var(--gold); }
-  button.primary { background:var(--wine); border-color:#b8394c; font-size:24px; padding:12px 46px; text-transform:uppercase; letter-spacing:.08em; }
-  button.primary:hover { background:#97203a; }
+  h1,h2,#clock,#pos { font-family:var(--display); font-weight:600; }
+  .panel { background:var(--paper); border:1px solid var(--mist); box-shadow:var(--shadow); }
+  button { font:500 13px var(--display); text-transform:uppercase; letter-spacing:.05em; color:var(--ink); background:var(--paper); border:1px solid var(--mist); border-radius:0; padding:9px 13px; cursor:pointer; touch-action:none; transition:background-color .15s, border-color .15s, color .15s; }
+  button:hover { border-color:var(--accent); background:var(--sand); }
+  button:focus-visible, summary:focus-visible { outline:2px solid var(--accent-strong); outline-offset:2px; }
+  button[aria-pressed="true"] { background:var(--ink); color:var(--paper); border-color:var(--ink); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--abyss); font-size:18px; letter-spacing:.1em; padding:12px 46px; }
+  button.primary:hover { background:var(--ink); border-color:var(--ink); color:var(--paper); }
   .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:flex-start; padding:4vmin; overflow:auto; }
-  .card { width:min(430px,100%); max-height:100%; overflow:auto; padding:22px 24px; }
-  #pause, #results { justify-content:center; background:rgba(3,12,20,.4); }
-  h1 { font-size:44px; line-height:.95; text-transform:uppercase; }
-  h1 small { display:block; font-size:19px; color:var(--gold); letter-spacing:.12em; }
-  h2 { font-size:30px; text-transform:uppercase; margin-bottom:12px; }
-  .sub { color:var(--dim); margin:8px 0 14px; }
+  .card { width:min(430px,100%); max-height:100%; overflow:auto; padding:22px 24px; border-top:4px solid var(--accent); }
+  #pause, #results { justify-content:center; background:rgba(2,12,34,.55); }
+  h1 { font-size:38px; line-height:1; text-transform:uppercase; }
+  h1 small { display:flex; align-items:center; gap:10px; margin-bottom:8px; font:500 11px Inter, system-ui, sans-serif; color:var(--accent-strong); letter-spacing:.3em; }
+  h1 small::before { content:''; width:32px; height:1px; background:var(--accent-strong); }
+  h2 { font-size:28px; text-transform:uppercase; margin-bottom:12px; }
+  .sub { color:var(--slate); margin:8px 0 14px; }
   .opt { display:flex; align-items:center; gap:10px; margin:7px 0; }
-  .opt > span { width:92px; color:var(--dim); font-size:13px; text-transform:uppercase; letter-spacing:.06em; }
+  .opt > span { width:92px; color:var(--slate); font-size:11px; text-transform:uppercase; letter-spacing:.12em; }
   .opt > div { display:flex; gap:5px; flex:1; }
   .opt button { flex:1; padding:6px 4px; }
   .row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
-  details { margin-top:14px; color:var(--dim); font-size:13.5px; }
+  details { margin-top:14px; color:var(--slate); font-size:13px; }
   summary { cursor:pointer; color:var(--ink); font-weight:600; }
-  kbd { font:600 12px 'Barlow Condensed', sans-serif; border:1px solid var(--line); background:rgba(255,255,255,.1); border-radius:4px; padding:1px 6px; color:var(--ink); }
+  kbd { font:500 11px var(--display); border:1px solid var(--mist); background:var(--sand); padding:1px 6px; color:var(--ink); }
   details p { margin-top:6px; }
   #hud > * { position:fixed; }
-  #top { top:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:18px; padding:6px 18px; white-space:nowrap; }
-  #clock { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; min-width:74px; text-align:center; }
-  #clock.pre { color:var(--gold); }
-  #pos { font-size:24px; font-weight:700; }
-  #leg { color:var(--dim); font-size:14px; }
-  #board-panel { top:10px; left:10px; padding:8px 12px; min-width:150px; }
-  #board-list { list-style:none; font:500 15px 'Barlow Condensed', sans-serif; }
-  #board-list li { display:flex; align-items:center; gap:7px; }
-  #board-list li.me { color:var(--gold); font-weight:700; }
-  #board-list i { width:9px; height:9px; border-radius:2px; outline:1px solid rgba(255,255,255,.5); }
-  #log { margin-top:6px; font-size:12.5px; color:var(--dim); max-width:170px; }
-  #map { top:10px; right:10px; width:220px; height:230px; border-radius:10px; border:1px solid var(--line); }
+  #top { top:10px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:18px; padding:6px 18px; white-space:nowrap; background:var(--abyss); border-color:var(--abyss); color:var(--paper); }
+  #clock { font-size:32px; font-variant-numeric:tabular-nums; min-width:74px; text-align:center; }
+  #clock.pre { color:var(--accent); }
+  #pos { font-size:21px; }
+  #leg { color:var(--accent); font-size:11px; text-transform:uppercase; letter-spacing:.12em; }
+  #board-panel { top:10px; left:10px; padding:8px 8px; min-width:170px; }
+  #board-list { list-style:none; font:500 13px var(--display); letter-spacing:.02em; }
+  #board-list li { display:flex; align-items:center; gap:7px; padding:1px 4px; white-space:nowrap; }
+  #board-list li.me { background:var(--sand); color:var(--accent-strong); font-weight:600; }
+  #board-list i { width:9px; height:9px; outline:1px solid rgba(2,12,34,.35); flex-shrink:0; }
+  #log { margin:5px 4px 0; font-size:11.5px; color:var(--slate); max-width:170px; }
+  #map { top:10px; right:10px; width:220px; height:230px; border:3px solid var(--paper); box-shadow:var(--shadow); }
   #tools { top:248px; right:10px; display:flex; gap:6px; }
-  #tools button, #acts button { background:var(--glass); }
-  #acts button[aria-pressed="true"] { background:var(--gold); }
   #dial { left:50%; bottom:8px; transform:translateX(-50%); width:176px; height:176px; }
-  #stats { left:10px; bottom:10px; padding:10px 12px; display:grid; grid-template-columns:auto auto; gap:2px 14px; font:600 16px 'Barlow Condensed', sans-serif; }
-  #stats span { color:var(--dim); font-weight:500; }
-  #trim { grid-column:1/-1; height:5px; background:rgba(255,255,255,.15); border-radius:3px; overflow:hidden; }
-  #s-trim { display:block; height:100%; background:#3fbf6f; }
+  #stats { left:10px; bottom:10px; padding:10px 12px; display:grid; grid-template-columns:auto auto; gap:2px 14px; font:500 14px var(--display); }
+  #stats span { color:var(--slate); font-weight:400; }
+  #trim { grid-column:1/-1; height:4px; background:var(--mist); overflow:hidden; }
+  #s-trim { display:block; height:100%; background:var(--accent); }
   #acts { right:10px; bottom:10px; display:grid; grid-template-columns:repeat(2,auto); gap:6px; }
-  #steer-l, #steer-r { bottom:64px; width:72px; height:72px; font-size:30px; border-radius:50%; background:var(--glass); }
-  #steer-l { left:calc(50% - 170px); } #steer-r { left:calc(50% + 98px); }
-  #msg { top:74px; left:50%; transform:translateX(-50%); padding:9px 18px; font:600 19px 'Barlow Condensed', sans-serif; text-align:center; width:max-content; max-width:min(560px,calc(100% - 20px)); opacity:0; transition:opacity .25s; pointer-events:none; }
+  #steer-l, #steer-r { bottom:64px; width:68px; height:68px; font-size:24px; color:var(--ink); box-shadow:var(--shadow); }
+  #steer-l { left:calc(50% - 164px); } #steer-r { left:calc(50% + 96px); }
+  #steer-l:active, #steer-r:active, #acts button:active { background:var(--accent); border-color:var(--accent); color:var(--abyss); }
+  #msg { top:74px; left:50%; transform:translateX(-50%); padding:9px 18px; background:var(--abyss); border:0; border-left:4px solid var(--accent); color:var(--paper); font:500 16px var(--display); letter-spacing:.02em; text-align:center; width:max-content; max-width:min(560px,calc(100% - 20px)); opacity:0; transition:opacity .25s; pointer-events:none; }
   #msg.on { opacity:1; }
-  #warn { bottom:192px; left:50%; transform:translateX(-50%); padding:6px 14px; background:rgba(150,40,20,.86); border-radius:8px; font-weight:600; width:max-content; max-width:calc(100% - 20px); text-align:center; pointer-events:none; }
-  table { width:100%; border-collapse:collapse; font:500 18px 'Barlow Condensed', sans-serif; }
-  td { padding:4px 6px; border-bottom:1px solid var(--line); } td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-  tr.me td { color:var(--gold); font-weight:700; }
-  #err { position:fixed; inset:auto 10px 10px; padding:12px; background:#7a1626; border-radius:8px; }
+  #warn { bottom:192px; left:50%; transform:translateX(-50%); padding:7px 14px; background:var(--paper); border-left:4px solid #c2410c; box-shadow:var(--shadow); font-weight:600; font-size:13px; width:max-content; max-width:calc(100% - 20px); text-align:center; pointer-events:none; }
+  table { width:100%; border-collapse:collapse; font:500 16px var(--display); }
+  td { padding:6px 8px; border-bottom:1px solid var(--mist); } td:first-child { color:var(--accent-strong); } td:last-child { text-align:right; font-variant-numeric:tabular-nums; color:var(--slate); }
+  tr.me td { background:var(--sand); color:var(--accent-strong); font-weight:600; }
+  #err { position:fixed; inset:auto 10px 10px; padding:12px; background:var(--paper); border-left:4px solid #c2410c; }
   @media (max-width:760px) {
-    #map { width:120px; height:126px; } #tools { top:142px; } #board-panel { top:66px; font-size:13px; padding:5px 8px; min-width:0; } #board-list { font-size:13px; } #log { display:none; }
-    #top { top:6px; left:8px; transform:none; gap:10px; padding:3px 10px; } #clock { font-size:26px; min-width:56px; } #pos { font-size:19px; }
-    #stats { bottom:auto; top:auto; left:8px; bottom:200px; font-size:13px; padding:6px 8px; }
+    #map { width:120px; height:126px; } #tools { top:142px; } #board-panel { top:66px; padding:4px; min-width:0; } #board-list { font-size:11.5px; } #log { display:none; }
+    #top { top:6px; left:8px; transform:none; gap:10px; padding:3px 10px; } #clock { font-size:24px; min-width:56px; } #pos { font-size:17px; }
+    #stats { bottom:200px; top:auto; left:8px; font-size:12px; padding:6px 8px; }
     #dial { width:128px; height:128px; bottom:64px; }
-    #steer-l, #steer-r { bottom:92px; width:68px; height:68px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
-    #acts { left:6px; right:6px; bottom:8px; grid-template-columns:repeat(6,1fr); gap:4px; } #acts button { padding:8px 1px; font-size:12px; }
-    #warn { bottom:318px; font-size:13px; } #msg { top:200px; font-size:16px; }
-    .overlay { align-items:flex-end; padding:10px; } .card { max-height:82%; padding:16px; } h1 { font-size:30px; } .opt { margin:5px 0; } #tools { gap:4px; } #tools button { padding:8px 8px; font-size:13px; }
+    #steer-l, #steer-r { bottom:92px; width:64px; height:64px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
+    #acts { left:6px; right:6px; bottom:8px; grid-template-columns:repeat(6,1fr); gap:4px; } #acts button { padding:8px 1px; font-size:11px; letter-spacing:.02em; }
+    #warn { bottom:318px; font-size:12px; } #msg { top:200px; font-size:14px; }
+    .overlay { align-items:flex-end; padding:10px; } .card { max-height:82%; padding:16px; } h1 { font-size:27px; } .opt { margin:5px 0; } #tools { gap:4px; } #tools button { padding:8px 8px; font-size:11px; }
   }
   @media (min-width:761px) and (max-width:960px) and (min-height:521px) { #acts { bottom:196px; } }
-  @media (max-height:520px) and (min-width:761px) { #map { width:150px; height:156px; } #tools { top:172px; } #dial { width:130px; height:130px; } #steer-l { left:calc(50% - 146px); } #steer-r { left:calc(50% + 74px); } #steer-l,#steer-r { bottom:40px; } #warn { bottom:142px; } .card { padding:14px 18px; } h1 { font-size:26px; } .opt { margin:2px 0; } .opt button { padding:4px; } .sub { display:none; } details { margin-top:8px; } }
+  @media (max-height:520px) and (min-width:761px) { #map { width:150px; height:156px; } #tools { top:172px; } #dial { width:130px; height:130px; } #steer-l { left:calc(50% - 140px); } #steer-r { left:calc(50% + 72px); } #steer-l,#steer-r { bottom:40px; } #warn { bottom:142px; } .card { padding:14px 18px; } h1 { font-size:24px; } .opt { margin:2px 0; } .opt button { padding:4px; } .sub { display:none; } details { margin-top:8px; } }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
@@ -112,7 +113,7 @@
 <div id="menu" class="overlay">
   <div class="card panel">
     <h1><small>Ria de Aveiro · Costa Nova</small>Campeonato Nacional Vouga</h1>
-    <p class="sub">Leva o <i>wonderful 50</i> à vitória: largada, bolina até à baliza laranja e popa até à meta.</p>
+    <p class="sub">Leva o <i>Wonderful 50</i> (POR 108) à vitória: largada, bolina até à baliza laranja e popa até à meta.</p>
     <div class="opt"><span>Adversários</span><div id="o-rivals"><button value="3">3</button><button value="5">5</button><button value="7">7</button></div></div>
     <div class="opt"><span>Nortada</span><div id="o-wind"><button value="8">8 nós</button><button value="12">12 nós</button><button value="18">18 nós</button></div></div>
     <div class="opt"><span>Maré</span><div id="o-tide"><button value="0.6">Vazante</button><button value="0">Estofa</button><button value="-0.6">Enchente</button></div></div>

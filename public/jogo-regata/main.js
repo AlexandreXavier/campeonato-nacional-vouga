@@ -1,6 +1,6 @@
 // Ciclo do jogo: cena, câmaras, comandos, HUD, minimapa e som.
 import * as THREE from 'three';
-import { Race, D, KN, wrap, clamp, depth, fwd, LINE, MARK_W, MARK_L, BANKS, SHORE_W, SHORE_E, COLORS } from './sim.js';
+import { Race, D, KN, wrap, clamp, depth, fwd, LINE, MARK_W, MARK_L, BANKS, SHORE_W, SHORE_E, PLAYER } from './sim.js';
 import { makeBoat } from './boat.js';
 import { makeWorld, makeWakes, waveH, SUN } from './world.js';
 import { makeAudio } from './audio.js';
@@ -35,17 +35,18 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const opts = Object.assign({ rivals: 5, wind: 12, tide: 0.5, laps: 1, level: 1, sound: 1, countdown: 30 }, JSON.parse(store.get('vouga-opts') || '{}'));
 
 // ---------- barcos ----------
-const playerView = makeBoat({ player: true, label: 'wonderful · 50', number: 'POR 50' });
+const playerView = makeBoat({ player: true, label: PLAYER.name, number: PLAYER.sail.replace('-', ' ') });
 scene.add(playerView.group);
-const rivalViews = [];
+const rivalViews = new Map();                 // um modelo por barco, criado quando entra numa regata
 const shirts = [0x1f4f8a, 0xf0efea, 0xb8232a, 0x20262e, 0x2e6b46, 0xd8d2c0];
-function rivalView(i, name) {
-  if (!rivalViews[i]) {
+function rivalView({ id: i, name, sail, color, year }) {
+  if (!rivalViews.has(sail)) {
     const look = k => ({ shirt: shirts[(i + k * 2) % shirts.length], vest: [0x2b2f36, 0xa8232a, 0x46505c][(i + k) % 3], skin: [0xb98263, 0xc99272, 0xa87356][(i + k) % 3], cap: shirts[(i * 2 + k + 3) % shirts.length] });
-    rivalViews[i] = makeBoat({ color: COLORS[i], wood: i === 1, label: name, gold: i === 5 ? '#27406e' : '#ecd9a0', number: 'POR ' + [108, 72, 33, 91, 14, 66, 27, 85][i], crew: [look(0), look(1), look(2)] });
-    scene.add(rivalViews[i].group);
+    const light = new THREE.Color(color).getHSL({}).l > 0.6;
+    rivalViews.set(sail, makeBoat({ color, wood: year < 1970, label: name, gold: light ? '#27406e' : '#ecd9a0', number: sail, crew: [look(0), look(1), look(2)] }));
+    scene.add(rivalViews.get(sail).group);
   }
-  return rivalViews[i];
+  return rivalViews.get(sail);
 }
 
 // ---------- estado ----------
@@ -58,8 +59,8 @@ let camPsi = -90 * D;
 function newRace(demo = false) {
   race = new Race({ ...opts, countdown: demo ? 0.01 : opts.countdown, seed: demo ? 77 : (Math.random() * 1e6) | 0 });
   if (demo) { race.player.auto = true; race.player.lane = 6; race.player.goT = 4; }
-  rivalViews.forEach(v => v && (v.group.visible = false));
-  views = race.boats.map((b, i) => (i === 0 ? playerView : rivalView(i - 1, b.name)));
+  rivalViews.forEach(v => (v.group.visible = false));
+  views = race.boats.map((b, i) => (i === 0 ? playerView : rivalView(b)));
   views.forEach(v => (v.group.visible = true));
   world.marks.L.visible = opts.laps > 1;
   wakes.reset(); resultTimer = 0;
@@ -151,7 +152,7 @@ function log(text) {
 }
 const fmt = s => { const a = Math.abs(s); return `${Math.floor(a / 60)}:${String(Math.floor(a % 60)).padStart(2, '0')}`; };
 const WHY = { bombordo: 'amuras a bombordo cede a estibordo', barlavento: 'no mesmo bordo, cede quem está a barlavento', baliza: 'tocaste na baliza' };
-const who = b => (b.player ? 'Tu' : b.name);
+const who = b => (b.player ? `${b.name} (tu)` : b.name);
 function handle(e) {
   if (e.type === 'gun') { audio.horn(1.3); if (!race.player.ocs) say('Largada!'); }
   if (e.type === 'ocs' && e.boat.player) { audio.horn(0.35, 2); say('Largaste antes do sinal: volta para baixo da linha', 7); }
@@ -174,8 +175,8 @@ function drawMap() {
   const c = map.canvas, w = c.width, h = c.height, x0 = SHORE_W - 12, x1 = SHORE_E + 12, z0 = -265, z1 = 75;
   const s = Math.min(w / (x1 - x0), h / (z1 - z0)), X = x => (x - x0) * s + (w - (x1 - x0) * s) / 2, Y = z => (z - z0) * s + (h - (z1 - z0) * s) / 2;
   map.clearRect(0, 0, w, h);
-  map.fillStyle = '#173c52'; map.fillRect(0, 0, w, h);
-  map.fillStyle = '#8c7c56'; map.fillRect(0, 0, X(SHORE_W), h); map.fillRect(X(SHORE_E), 0, w - X(SHORE_E), h);
+  map.fillStyle = '#072142'; map.fillRect(0, 0, w, h);
+  map.fillStyle = '#35684a'; map.fillRect(0, 0, X(SHORE_W), h); map.fillRect(X(SHORE_E), 0, w - X(SHORE_E), h);
   for (const [bx, bz, r] of BANKS) { map.fillStyle = 'rgba(214,190,120,.4)'; map.beginPath(); map.arc(X(bx), Y(bz), r * s * 0.62, 0, 7); map.fill(); }
   for (const p of race.wind.puffs) { map.fillStyle = p.k > 0 ? 'rgba(0,8,20,.34)' : 'rgba(180,220,235,.13)'; map.beginPath(); map.arc(X(p.x), Y(p.z), p.r * s * 0.85, 0, 7); map.fill(); }
   map.strokeStyle = '#fff'; map.setLineDash([5, 4]); map.lineWidth = 2; map.beginPath(); map.moveTo(X(LINE.a.x), Y(0)); map.lineTo(X(LINE.b.x), Y(0)); map.stroke(); map.setLineDash([]);
@@ -183,30 +184,30 @@ function drawMap() {
   dot(MARK_W, '#ff6a13', 7); if (opts.laps > 1) dot(MARK_L, '#f5c400', 6); dot(LINE.a, '#fff', 4); dot(LINE.b, '#ff6a13', 4);
   for (const b of [...race.boats].reverse()) {
     map.save(); map.translate(X(b.x), Y(b.z)); map.rotate(b.psi);
-    map.fillStyle = b.player ? '#ffd23f' : '#' + b.color.toString(16).padStart(6, '0'); map.strokeStyle = b.player ? '#000' : '#fff'; map.lineWidth = 1.2;
+    map.fillStyle = b.player ? '#66be7b' : '#' + b.color.toString(16).padStart(6, '0'); map.strokeStyle = b.player ? '#000' : '#fff'; map.lineWidth = 1.2;
     const k = b.player ? 1.5 : 1; map.beginPath(); map.moveTo(0, -8 * k); map.lineTo(4 * k, 5 * k); map.lineTo(-4 * k, 5 * k); map.closePath(); map.fill(); map.stroke(); map.restore();
   }
   const arrow = (x, y, ang, len, col) => { map.save(); map.translate(x, y); map.rotate(ang); map.strokeStyle = map.fillStyle = col; map.lineWidth = 3; map.beginPath(); map.moveTo(0, -len / 2); map.lineTo(0, len / 2 - 6); map.stroke(); map.beginPath(); map.moveTo(0, len / 2); map.lineTo(-6, len / 2 - 9); map.lineTo(6, len / 2 - 9); map.fill(); map.restore(); };
-  map.font = '600 15px "Barlow Condensed", sans-serif'; map.textAlign = 'center'; map.fillStyle = '#fff';
+  map.font = '500 15px "Oswald", sans-serif'; map.textAlign = 'center'; map.fillStyle = '#fff';
   arrow(30, 34, race.wind.dir, 34, '#fff'); map.fillText('vento', 30, 66);
-  if (race.current) { arrow(w - 30, 34, race.current > 0 ? Math.PI : 0, 30, '#6fd3ff'); map.fillStyle = '#6fd3ff'; map.fillText(race.current > 0 ? 'vazante' : 'enchente', w - 32, 66); }
+  if (race.current) { arrow(w - 30, 34, race.current > 0 ? Math.PI : 0, 30, '#8cc4ee'); map.fillStyle = '#8cc4ee'; map.fillText(race.current > 0 ? 'vazante' : 'enchente', w - 32, 66); }
 }
 const dial = $('dial').getContext('2d');
 function drawDial(b) {
   const w = dial.canvas.width, r = w / 2 - 6;
   dial.clearRect(0, 0, w, w); dial.save(); dial.translate(w / 2, w / 2);
-  dial.fillStyle = 'rgba(8,22,34,.78)'; dial.beginPath(); dial.arc(0, 0, r, 0, 7); dial.fill();
+  dial.fillStyle = 'rgba(2,12,34,.92)'; dial.beginPath(); dial.arc(0, 0, r, 0, 7); dial.fill(); dial.strokeStyle = '#f9fdfd'; dial.lineWidth = 3; dial.stroke();
   const arc = (a0, a1, col, lw = 9) => { dial.strokeStyle = col; dial.lineWidth = lw; dial.beginPath(); dial.arc(0, 0, r - 6, a0 - Math.PI / 2, a1 - Math.PI / 2); dial.stroke(); };
-  arc(b.twa - 30 * D, b.twa + 30 * D, '#c4473a'); arc(b.twa + 39 * D, b.twa + 50 * D, '#3fbf6f'); arc(b.twa - 50 * D, b.twa - 39 * D, '#3fbf6f');
+  arc(b.twa - 30 * D, b.twa + 30 * D, '#c2410c'); arc(b.twa + 39 * D, b.twa + 50 * D, '#66be7b'); arc(b.twa - 50 * D, b.twa - 39 * D, '#66be7b');
   const needle = (a, col, len, wd) => { dial.save(); dial.rotate(a); dial.fillStyle = col; dial.beginPath(); dial.moveTo(0, -r + 2); dial.lineTo(wd, -r + len); dial.lineTo(-wd, -r + len); dial.fill(); dial.restore(); };
-  needle(b.twa, '#fff', 30, 9); needle(b.awa, '#6fd3ff', 20, 6);
+  needle(b.twa, '#fff', 30, 9); needle(b.awa, '#8cc4ee', 20, 6);
   // próxima baliza
   const t = race.course[b.leg] === 'W' ? MARK_W : race.course[b.leg] === 'L' ? MARK_L : { x: 0, z: 0 };
   if (b.finish === null) needle(Math.atan2(t.x - b.x, -(t.z - b.z)) - b.psi, '#ff8a3d', 24, 7);
   dial.fillStyle = '#fff'; dial.textAlign = 'center';
-  dial.font = '700 44px "Barlow Condensed", sans-serif'; dial.fillText((b.speed / KN).toFixed(1), 0, 4);
-  dial.font = '500 15px "Barlow Condensed", sans-serif'; dial.fillStyle = '#9fc0d4'; dial.fillText('nós', 0, 22);
-  dial.fillStyle = '#fff'; dial.font = '600 19px "Barlow Condensed", sans-serif'; dial.fillText(`${Math.abs(b.twa / D).toFixed(0)}° ao vento`, 0, 46);
+  dial.font = '600 40px "Oswald", sans-serif'; dial.fillText((b.speed / KN).toFixed(1), 0, 4);
+  dial.font = '400 14px "Oswald", sans-serif'; dial.fillStyle = '#66be7b'; dial.fillText('nós', 0, 22);
+  dial.fillStyle = '#fff'; dial.font = '500 17px "Oswald", sans-serif'; dial.fillText(`${Math.abs(b.twa / D).toFixed(0)}° ao vento`, 0, 46);
   dial.restore();
 }
 let hudT = 0;
@@ -222,7 +223,7 @@ function hud(dt) {
   const legName = race.course[b.leg] === 'W' ? 'baliza laranja' : race.course[b.leg] === 'L' ? 'baliza amarela' : 'meta';
   const t = race.course[b.leg] === 'W' ? MARK_W : race.course[b.leg] === 'L' ? MARK_L : { x: 0, z: 0 };
   $('leg').textContent = b.finish !== null ? 'Terminado' : !b.started ? 'Largada' : `${legName} a ${Math.hypot(t.x - b.x, t.z - b.z).toFixed(0)} m`;
-  $('board-list').replaceChildren(...order.map((o, i) => { const li = document.createElement('li'); if (o.player) li.className = 'me'; const sw = document.createElement('i'); sw.style.background = o.player ? '#ffd23f' : '#' + o.color.toString(16).padStart(6, '0'); li.append(sw, `${i + 1}. ${who(o)}`); return li; }));
+  $('board-list').replaceChildren(...order.map((o, i) => { const li = document.createElement('li'); if (o.player) li.className = 'me'; const sw = document.createElement('i'); sw.style.background = o.player ? '#66be7b' : '#' + o.color.toString(16).padStart(6, '0'); li.append(sw, `${i + 1}. ${who(o)}`); return li; }));
   const w = race.wind.at(b.x, b.z);
   $('s-wind').textContent = `${(w.kn * (1 - b.dirty)).toFixed(0)} nós`;
   $('s-heel').textContent = `${(b.heel / D).toFixed(0)}°`;

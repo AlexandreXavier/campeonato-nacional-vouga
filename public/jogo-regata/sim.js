@@ -1,5 +1,7 @@
 // Regata: vento, maré, fundos, física do barco, regras e adversários. Sem three.js, corre também em Node.
 // Mundo: x = leste, z = sul (norte = -z). Rumo psi em radianos de agulha (0 = norte, pi/2 = leste).
+import { FROTA } from './frota.js';
+
 export const D = Math.PI / 180;
 export const KN = 0.514444;
 export const TIME_SCALE = 1.4;                 // o jogo anda um pouco mais depressa que a ria
@@ -152,8 +154,17 @@ export class Boat {
 // ---------- Regata ----------
 export const LINE = { a: { x: 30, z: 0 }, b: { x: -30, z: 0 } };   // barco da comissão a leste, bóia a oeste
 export const MARK_W = { x: -4, z: -215 }, MARK_L = { x: 2, z: -42 };
-export const NAMES = ['Maresia', 'Nortada', 'Ílhava', 'Bico da Proa', 'Gafanha', 'Moliço', 'Salgueiro', 'São Jacinto'];
-export const COLORS = [0x173a8a, 0xb5651d, 0x8d99a6, 0xc99a1c, 0x14503c, 0xe9e4d8, 0x1f6f8b, 0x6b1f3a];
+// Barcos da frota real; o jogador é o Wonderful 50 e os adversários são sorteados entre os restantes.
+const vela = b => b.sail.replace('-', ' ');
+export const PLAYER = FROTA.find(b => b.name === 'Wonderful 50') || FROTA[0];
+const OTHERS = FROTA.filter(b => b !== PLAYER);
+// uma cor de casco por barco (o vinho fica para o jogador)
+export const COLORS = [0x173a8a, 0xb5651d, 0x8d99a6, 0xc99a1c, 0x14503c, 0xe9e4d8, 0x1f6f8b, 0x1b1e24, 0x2f7d4f, 0x9fc3e0, 0x3b2f7a, 0xd98c2b, 0x0f5c63, 0xb7c4a0, 0x55606e, 0x2458c5, 0xcbb892, 0x0b2545];
+function draw(n, r) {
+  const pool = OTHERS.map((b, i) => ({ name: b.name, sail: vela(b), year: b.year, color: COLORS[i % COLORS.length] }));
+  for (let i = 0; i < n && i < pool.length; i++) { const j = i + Math.floor(r() * (pool.length - i)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
 
 export class Race {
   constructor(o = {}) {
@@ -161,11 +172,12 @@ export class Race {
     this.r = rng(seed + 7); this.wind = new Wind(wind, seed + 3); this.current = tide; this.laps = laps;
     this.t = -countdown; this.events = []; this.done = false;
     const skillBase = [0.86, 0.93, 0.985][level];
-    this.player = new Boat({ id: 0, name: 'wonderful', player: true, x: 6, z: 30, psi: -88 * D });
+    this.player = new Boat({ id: 0, name: PLAYER.name, sail: vela(PLAYER), player: true, x: 6, z: 30, psi: -88 * D });
     this.boats = [this.player];
     const lanes = [-20, -12, -4, 14, 22, -25, 26, 3].slice(0, rivals);
+    const fleet = draw(lanes.length, rng(Math.imul(seed + 11, 0x9e3779b1)));   // semente espalhada: sorteio variado logo à primeira
     lanes.forEach((lane, i) => this.boats.push(new Boat({
-      id: i + 1, name: NAMES[i], color: COLORS[i], lane, x: lane + (this.r() - 0.5) * 3, z: 16 + this.r() * 26,
+      id: i + 1, ...fleet[i], lane, x: lane + (this.r() - 0.5) * 3, z: 16 + this.r() * 26,
       psi: -80 * D, skill: skillBase * (0.96 + this.r() * 0.06), goT: 6 + this.r() * (level === 2 ? 2 : 6), tackSide: this.r() < 0.6 ? 1 : -1,
     })));
     this.cool = new Map(); this.finished = 0;
