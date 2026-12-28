@@ -76,7 +76,8 @@ export function skyEnvironment(renderer, sky) {
 const QUAD_VS = 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }';
 const NB = 9, LEN = 110, STEP = 0.15;
 
-export function makeOcean(renderer, scene, tex, hi) {
+// nível 0: mar simplificado · 1: leve · 2: completo · 3: completo com reflexo dos barcos
+export function makeOcean(renderer, scene, tex) {
   const half = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false };
   const rt = (n, o) => new THREE.WebGLRenderTarget(n, n, { ...half, ...o });
   const u = {
@@ -156,42 +157,66 @@ export function makeOcean(renderer, scene, tex, hi) {
     }));
     m.frustumCulled = false; m.visible = false; wScene.add(m); return m;
   });
-  const near = rt(hi ? 2048 : 1024, { magFilter: THREE.LinearFilter }), far = rt(1024); u.uW0.value = near.texture; u.uW1.value = far.texture;
+  const near = rt(1024, { magFilter: THREE.LinearFilter }), far = rt(1024); u.uW0.value = near.texture; u.uW1.value = far.texture;
 
   // --- superfície ---
   const banks = BANKS.map(([x, z, r, h]) => `q=length(p-vec2(${f1(x)},${f1(z)}))/${f1(r)}; if(q<1.4) d-=${f1(h)}*exp(-q*q*2.2);`).join('\n');
   const WAKE = `uniform sampler2D uW0,uW1; uniform vec3 uC0,uC1;
     vec4 wake(vec2 p){ vec2 a=(p-uC0.xy)/uC0.z, b=(p-uC1.xy)/uC1.z; float m=smoothstep(.86,.98,max(abs(a.x),abs(a.y))); vec4 c=vec4(0.);
       if(m<1.) c=textureLod(uW0,a*.5+.5,0.)*(1.-m); if(m>0.&&max(abs(b.x),abs(b.y))<1.) c+=textureLod(uW1,b*.5+.5,0.)*m; return c; }`;
-  const mat = new THREE.ShaderMaterial({
-    uniforms: u, defines: hi ? { HI: 1 } : {},
+  const DEPTH = `float depthAt(vec2 p){ float d=min(4.2,min((p.x-(${f1(SHORE_W)}))*.085,(${f1(SHORE_E)}-p.x)*.07)); float q; ${banks} return max(.05,d); }
+      float puffAt(vec2 p){ float s=0.; for(int i=0;i<8;i++){ float q=length(p-uPuffs[i].xy)/max(uPuffs[i].z,1.); if(q<1.) s+=uPuffs[i].w*pow(1.-q*q,2.); } return s; }`;
+  const surface = kind => new THREE.ShaderMaterial({
+    uniforms: u, defines: { [kind]: 1 },
     vertexShader: `${LONG_GLSL} ${WAKE}
       uniform float uTime,uSea; uniform vec2 uGrid; varying vec3 vW; varying vec2 vP; varying float vH;
+      #ifdef LITE
+      uniform vec4 uPuffs[8]; varying vec4 vQ; ${DEPTH}   // no mar simplificado, fundo, rajadas e ondas mais compridas calculam-se por vértice
+      #endif
       void main(){
         vec2 p=position.xz+uGrid; float dist=distance(p,cameraPosition.xz); float fade=1.-smoothstep(70.,170.,dist), h=0.; vec2 o=vec2(0.);
         for(int i=0;i<NL;i++){ float ph=longPh(i,p,uTime); h+=LW[i].z*sin(ph); o+=LW[i].xy/LK[i]*LW[i].z*cos(ph); }
         h*=uSea; vH=h; float y=h*fade+wake(p).z*fade;
+        #ifdef LITE
+        vQ=vec4(depthAt(p),puffAt(p),0.,0.); for(int i=0;i<2;i++) vQ.zw+=LW[i].xy*LW[i].z*uSea*cos(longPh(i,p,uTime))*fade;
+        #endif
         vP=p; vW=vec3(p.x+o.x*uSea*fade*.8,y,p.y+o.y*uSea*fade*.8);
         gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);
       }`,
     fragmentShader: `${SKY_GLSL} ${LONG_GLSL} ${WAKE}
       uniform sampler2D uA,uB,uFoam,uRefl; uniform mat4 uReflM; uniform float uReflOn,uTime,uSea,uKn; uniform vec2 uWind; uniform vec4 uPuffs[8]; uniform vec4 uLad[2]; uniform vec2 uLadAx;
       varying vec3 vW; varying vec2 vP; varying float vH;
-      float depthAt(vec2 p){ float d=min(4.2,min((p.x-(${f1(SHORE_W)}))*.085,(${f1(SHORE_E)}-p.x)*.07)); float q; ${banks} return max(.05,d); }
+      #ifdef LITE
+      varying vec4 vQ;
+      #else
+      ${DEPTH}
+      #endif
       float crest(vec2 p, float t){ float h=0.; for(int i=1;i<7;i++) h+=LW[i].z*sin(longPh(i,p,t)); return h; }
       void main(){
         vec2 p=vP; vec3 V=cameraPosition-vW; float dist=length(V); V/=dist;
         float fp=max(length(dFdx(p)),length(dFdy(p)));
-        float puff=0.; for(int i=0;i<8;i++){ float q=length(p-uPuffs[i].xy)/max(uPuffs[i].z,1.); if(q<1.) puff+=uPuffs[i].w*pow(1.-q*q,2.); }
+        #ifdef LITE
+        float puff=vQ.y;
+        #else
+        float puff=puffAt(p);
+        #endif
         vec4 wk=wake(p);
         // inclinação da superfície e variância do que já não cabe no pixel
-        vec2 s=vec2(0.); float var=0.;
-        for(int i=0;i<NL;i++){ float L=6.2832/LK[i], f=1.-smoothstep(.12*L,.45*L,fp), a=LW[i].z*uSea; s+=LW[i].xy*a*cos(longPh(i,p,uTime))*f; var+=.5*a*a*LK[i]*LK[i]*(1.-f*f); }
+        #ifdef LITE
+        vec2 s=vQ.zw; float var=.0010*uSea*uSea; const int A0=2, A1=7;
+        #else
+        vec2 s=vec2(0.); float var=0.; const int A0=0, A1=NL;
+        #endif
+        for(int i=A0;i<A1;i++){ float L=6.2832/LK[i], f=1.-smoothstep(.12*L,.45*L,fp), a=LW[i].z*uSea; s+=LW[i].xy*a*cos(longPh(i,p,uTime))*f; var+=.5*a*a*LK[i]*LK[i]*(1.-f*f); }
         float mac=texture2D(uFoam,p*.0061+.2).b, ripple=clamp((.62+.55*(uKn-12.)/12.)*(1.+puff*2.1)*(.62+.76*mac),.22,1.7), mid=uSea*(.72+.5*mac)*(1.+puff*.7);
         ripple*=1.-.72*clamp(wk.g,0.,1.); mid*=1.-.4*clamp(wk.g,0.,1.);
         vec4 A=texture2D(uA,p/${f1(LA)}), B=texture2D(uB,p/${f1(LB)}+.31);
+        #ifdef LITE
+        s+=A.xy*1.02*mid+B.xy*ripple;
+        #else
         vec2 p2=mat2(.8290,.5592,-.5592,.8290)*p; vec4 A2=texture2D(uA,p2/${f1(+(LA * 1.63).toFixed(2))}+.17); A2.xy=A2.xy*mat2(.8290,.5592,-.5592,.8290);
         s+=(A.xy*.8+A2.xy*.62)*mid+B.xy*ripple;
+        #endif
         var+=max(A.w-dot(A.xy,A.xy),0.)*mid*mid+max(B.w-dot(B.xy,B.xy),0.)*ripple*ripple;
         #ifdef HI
         { float e=.07; vec2 g=vec2(wake(p+vec2(e,0.)).z-wake(p-vec2(e,0.)).z,wake(p+vec2(0.,e)).z-wake(p-vec2(0.,e)).z)/(2.*e); s+=clamp(g,-.6,.6); }
@@ -206,7 +231,13 @@ export function makeOcean(renderer, scene, tex, hi) {
           vec2 o=vec2(sideV*.10,-abs(toV)*.42)*sc; vec4 m=texture2D(uRefl,uv+o)+texture2D(uRefl,uv+o*1.9+vec2(0.,-.012-sg*.10)*sc)+texture2D(uRefl,uv+o*.45+vec2(0.,-sg*.05)*sc); m*=.3333;
           refl=mix(refl,m.rgb/max(m.a,.001),clamp(m.a,0.,1.)*.86); }
         // cor do corpo de água
-        float d=depthAt(p); float up=clamp(vH/(.09*uSea)+.2,0.,1.6);
+        
+        #ifdef LITE
+        float d=vQ.x;
+        #else
+        float d=depthAt(p);
+        #endif
+        float up=clamp(vH/(.09*uSea)+.2,0.,1.6);
         vec3 body=mix(vec3(.021,.060,.066),vec3(.0085,.0345,.0560),smoothstep(1.2,3.8,d));
         body=mix(vec3(.23,.20,.125),body,smoothstep(.1,1.7,d));
         body*=.80+.34*up; body+=vec3(.012,.058,.052)*up*pow(max(dot(V.xz,-normalize(uSun.xz)),0.),2.)*(1.-NV);
@@ -220,15 +251,24 @@ export function makeOcean(renderer, scene, tex, hi) {
         // espuma: carneiros que nascem na crista e ficam para trás, mais as esteiras
         vec2 st=vec2(dot(p,uWind),dot(p,vec2(-uWind.y,uWind.x)));
         float wn=smoothstep(8.,20.,uKn*(1.+puff*1.1));
-        float g1=texture2D(uFoam,p*.021+uTime*.0015).b*.6+texture2D(uFoam,p*.0083-.4).b*.4;
+        float g1=texture2D(uFoam,p*.021+uTime*.0015).b*.6;
+        #ifdef LITE
+        g1+=mac*.4;
+        #else
+        g1+=texture2D(uFoam,p*.0083-.4).b*.4;
+        #endif
         float th=mix(1.45,.92,wn), rm=.069; float c0=vH/uSea/rm;
         float cap=smoothstep(th,th+.7,c0+(g1-.5)*2.3);
         #ifdef HI
         cap=max(cap,max(.62*smoothstep(th,th+.7,crest(p,uTime-.45)/rm+(g1-.5)*2.3),.34*smoothstep(th,th+.7,crest(p,uTime-1.05)/rm+(g1-.5)*2.3)));
         #endif
         cap*=wn*.62;
-        vec3 f1=texture2D(uFoam,st*vec2(.13,.085)+vec2(-uTime*.004,0.)).rgb, f2=texture2D(uFoam,p*.31+.4).rgb, f3=texture2D(uFoam,p*.094+s*.02).rgb;
-        float streak=wn*wn*.10*smoothstep(.55,.85,texture2D(uFoam,st*vec2(.012,.055)).r);
+        vec3 f1=texture2D(uFoam,st*vec2(.13,.085)+vec2(-uTime*.004,0.)).rgb, f2=texture2D(uFoam,p*.31+.4).rgb;
+        #ifdef LITE
+        vec3 f3=f1; float streak=0.;
+        #else
+        vec3 f3=texture2D(uFoam,p*.094+s*.02).rgb; float streak=wn*wn*.10*smoothstep(.55,.85,texture2D(uFoam,st*vec2(.012,.055)).r);
+        #endif
         float cover=clamp(cap+streak+wk.r*.66,0.,.90);
         float soft=.20+.22*clamp(fp*1.2,0.,1.);
         float lace=mix(f1.r,f3.r,.55)*.72+f2.r*.28;
@@ -250,14 +290,14 @@ export function makeOcean(renderer, scene, tex, hi) {
         #include <colorspace_fragment>
       }`,
   });
-  const NG = hi ? 340 : 190, geo = new THREE.PlaneGeometry(2, 2, NG, NG).rotateX(-Math.PI / 2), pos = geo.attributes.position;
   const kk = v => Math.sign(v) * (Math.abs(v) * 44 + Math.pow(Math.abs(v), 6) * 2900);
-  for (let i = 0; i < pos.count; i++) pos.setXYZ(i, kk(pos.getX(i)), 0, kk(pos.getZ(i)));
-  const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
+  const grids = {}, mats = {}, matFor = k => mats[k] ??= surface(k);
+  const gridFor = n => grids[n] ??= (() => { const g = new THREE.PlaneGeometry(2, 2, n, n).rotateX(-Math.PI / 2), pos = g.attributes.position; for (let i = 0; i < pos.count; i++) pos.setXYZ(i, kk(pos.getX(i)), 0, kk(pos.getZ(i))); return g; })();
+  const mesh = new THREE.Mesh(gridFor(120), matFor('LITE')); mesh.frustumCulled = false; mesh.renderOrder = 2; scene.add(mesh);
   const dome = skyDome(scene, u);
 
   // --- reflexo plano ---
-  const rCam = new THREE.PerspectiveCamera(), refl = hi ? new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, generateMipmaps: false }) : null;
+  const rCam = new THREE.PerspectiveCamera(), refl = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType, generateMipmaps: false });
   const bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1), cw = new THREE.Vector3(), tg = new THREE.Vector3(), pl = new THREE.Plane(), clip = new THREE.Vector4(), qv = new THREE.Vector4(), size = new THREE.Vector2(), clr = new THREE.Color(0);
   function renderReflection(cam) {
     renderer.getDrawingBufferSize(size); const w = Math.max(64, size.x >> 1), h = Math.max(64, size.y >> 1); if (refl.width !== w || refl.height !== h) refl.setSize(w, h);
@@ -274,10 +314,16 @@ export function makeOcean(renderer, scene, tex, hi) {
     u.uRefl.value = refl.texture; u.uReflOn.value = 1;
   }
 
-  let simple = false;
+  let mirror = false;
   return {
-    simplify() { simple = true; u.uReflOn.value = 0; },            // máquina lenta: só reflete o céu
-    mesh, u, spray: makeSpray(scene, hi ? 1600 : 600),
+setLevel(l) {
+      mesh.material = matFor(l > 1 ? 'HI' : l ? 'LO' : 'LITE'); mesh.geometry = gridFor(l > 1 ? 340 : l ? 190 : 120);
+      const n = l > 1 ? 2048 : l ? 1024 : 768, f = l ? 1024 : 512, q = l ? 256 : 128, an = Math.min(l > 1 ? 8 : l ? 4 : 2, renderer.capabilities.getMaxAnisotropy()); near.setSize(n, n); far.setSize(f, f);
+      for (const { t } of tiles) if (t.width !== q || t.texture.anisotropy !== an) { t.texture.anisotropy = an; t.setSize(q, q); t.dispose(); }
+      if (tex.foam.anisotropy !== an) { tex.foam.anisotropy = an; tex.foam.needsUpdate = true; }
+      mirror = l > 2; if (!mirror) { u.uReflOn.value = 0; refl.dispose(); } this.spray.limit(l > 1 ? 1600 : l ? 600 : 300);
+    },
+    mesh, u, spray: makeSpray(scene, 1600),
     reset() { ribbons.forEach(r => { r.pts.length = 0; r.acc = 0; }); this.spray.reset(); },
     setSea(kn) { sea = seaFor(kn); u.uSea.value = sea; u.uKn.value = kn; },
     // estado das esteiras (por passo de imagem)
@@ -315,14 +361,15 @@ export function makeOcean(renderer, scene, tex, hi) {
       uView.value.copy(u.uC0.value); renderer.setRenderTarget(near); renderer.render(wScene, qCam);
       uView.value.copy(u.uC1.value); renderer.setRenderTarget(far); renderer.render(wScene, qCam);
       renderer.setRenderTarget(old); renderer.setClearColor(clr, a); renderer.autoClear = ac;
-      if (refl && !simple) renderReflection(cam);
+      if (mirror) renderReflection(cam);
     },
   };
 }
 
 // ---------- salpicos ----------
-function makeSpray(scene, N) {
-  const P = new Float32Array(N * 3), S = new Float32Array(N * 3), V = Array.from({ length: N }, () => ({ x: 0, y: 0, z: 0, l: 0, m: 1, s: .1, k: 0 }));
+function makeSpray(scene, MAX) {
+  let N = MAX;
+  const P = new Float32Array(MAX * 3), S = new Float32Array(MAX * 3), V = Array.from({ length: MAX }, () => ({ x: 0, y: 0, z: 0, l: 0, m: 1, s: .1, k: 0 }));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('a', new THREE.BufferAttribute(S, 3).setUsage(THREE.DynamicDrawUsage));
   const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'), r = rng(77);
   for (let i = 0; i < 260; i++) { const a = r() * 7, d = Math.pow(r(), .8) * 54, q = (1 - d / 62); x.fillStyle = `rgba(255,255,255,${.25 + r() * .7 * q})`; x.beginPath(); x.arc(64 + Math.cos(a) * d, 64 + Math.sin(a) * d * .9, .6 + r() * r() * 6 * q, 0, 7); x.fill(); }
@@ -338,7 +385,7 @@ function makeSpray(scene, N) {
   m.frustumCulled = false; m.renderOrder = 4; scene.add(m); let next = 0;
   const born = (px, py, pz, vx, vy, vz, life, size, op) => { const k = next = (next + 1) % N, v = V[k]; P[k * 3] = px; P[k * 3 + 1] = py; P[k * 3 + 2] = pz; v.x = vx; v.y = vy; v.z = vz; v.l = v.m = life; v.s = size; v.o = op; S[k * 3 + 2] = Math.random(); };
   return {
-    uH, reset() { V.forEach(v => (v.l = 0)); P.fill(-9); S.fill(0); },
+    uH, limit(n) { N = Math.min(MAX, n); next = 0; this.reset(); g.setDrawRange(0, N); g.attributes.position.needsUpdate = g.attributes.a.needsUpdate = true; }, reset() { V.forEach(v => (v.l = 0)); P.fill(-9); S.fill(0); },
     emit(b, fx, fz, slam, dt, t) {
       const v = b.speed, q = Math.max(0, v - 1.3) / 1.4; if (q <= 0) return;
       const R = Math.random, lee = -b.tack, up = Math.abs(b.twa) < 1.7;

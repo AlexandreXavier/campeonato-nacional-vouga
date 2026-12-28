@@ -68,25 +68,43 @@
   table { width:100%; border-collapse:collapse; font:500 16px var(--display); }
   td { padding:6px 8px; border-bottom:1px solid var(--mist); } td:first-child { color:var(--accent-strong); } td:last-child { text-align:right; font-variant-numeric:tabular-nums; color:var(--slate); }
   tr.me td { background:var(--sand); color:var(--accent-strong); font-weight:600; }
+  #fps { position:fixed; top:292px; right:10px; padding:3px 8px; background:rgba(2,12,34,.8); color:#fff; font:500 12px var(--display); letter-spacing:.02em; pointer-events:none; }
+  #test { user-select:text; -webkit-user-select:text; }
+  #menu .row { position:sticky; bottom:-22px; margin:10px -24px -22px; padding:10px 24px 14px; background:var(--paper); }
   #err { position:fixed; inset:auto 10px 10px; padding:12px; background:var(--paper); border-left:4px solid #c2410c; }
-  @media (max-width:760px) {
+  @media (max-width:760px) and (orientation:portrait), (max-width:560px) {
     #map { width:120px; height:126px; } #tools { top:142px; } #board-panel { top:66px; padding:4px; min-width:0; } #board-list { font-size:11.5px; } #log { display:none; }
     #top { top:6px; left:8px; transform:none; gap:10px; padding:3px 10px; } #clock { font-size:24px; min-width:56px; } #pos { font-size:17px; }
-    #stats { bottom:200px; top:auto; left:8px; font-size:12px; padding:6px 8px; }
-    #dial { width:128px; height:128px; bottom:64px; }
-    #steer-l, #steer-r { bottom:92px; width:64px; height:64px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
+    #stats { left:6px; right:6px; bottom:56px; display:flex; justify-content:space-between; gap:3px; font-size:11.5px; padding:3px 8px 5px; white-space:nowrap; } #stats b { margin-right:3px; } #s-trimlab { display:none; } #trim { position:absolute; left:0; right:0; bottom:0; height:3px; }
+    #dial { width:128px; height:128px; bottom:88px; }
+    #steer-l, #steer-r { bottom:104px; width:72px; height:72px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
     #acts { left:6px; right:6px; bottom:8px; grid-template-columns:repeat(6,1fr); gap:4px; } #acts button { padding:8px 1px; font-size:11px; letter-spacing:.02em; }
-    #warn { bottom:318px; font-size:12px; } #msg { top:200px; font-size:14px; }
+    #warn { bottom:226px; font-size:12px; } #msg { top:200px; font-size:14px; }
     .overlay { align-items:flex-end; padding:10px; } .card { max-height:82%; padding:16px; } h1 { font-size:27px; } .opt { margin:5px 0; } #tools { gap:4px; } #tools button { padding:8px 8px; font-size:11px; }
+    #fps { top:178px; } #menu .row { bottom:-16px; margin:8px -16px -16px; padding:8px 16px 12px; }
   }
   @media (min-width:761px) and (max-width:960px) and (min-height:521px) { #acts { bottom:196px; } }
-  @media (max-height:520px) and (min-width:761px) { #map { width:150px; height:156px; } #tools { top:172px; } #dial { width:130px; height:130px; } #steer-l { left:calc(50% - 140px); } #steer-r { left:calc(50% + 72px); } #steer-l,#steer-r { bottom:40px; } #warn { bottom:142px; } .card { padding:14px 18px; } h1 { font-size:24px; } .opt { margin:2px 0; } .opt button { padding:4px; } .sub { display:none; } details { margin-top:8px; } }
+  /* telemóvel deitado: um polegar em cada canto para o leme, tudo o resto entre os dois */
+  @media (max-height:520px) and (min-width:561px) {
+    #top { top:6px; left:50%; transform:translateX(-50%); gap:12px; padding:3px 12px; } #clock { font-size:24px; min-width:56px; } #pos { font-size:17px; }
+    #board-panel { top:6px; left:6px; padding:3px; min-width:0; } #board-list { font-size:11.5px; } #log { display:none; }
+    #map { top:6px; right:6px; width:112px; height:118px; } #tools { top:6px; right:124px; flex-direction:column; gap:4px; } #tools button { padding:7px 8px; font-size:11px; } #fps { top:128px; right:6px; }
+    #steer-l, #steer-r { bottom:12px; width:72px; height:72px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
+    #dial { left:50%; bottom:6px; width:118px; height:118px; }
+    #stats { left:96px; right:auto; top:auto; bottom:12px; font-size:11.5px; padding:5px 8px; gap:0 10px; }
+    #acts { left:auto; right:96px; bottom:12px; grid-template-columns:repeat(2,82px); gap:4px; } #acts button { padding:7px 2px; font-size:11px; letter-spacing:.02em; min-height:38px; }
+    #msg { top:54px; font-size:13px; padding:6px 12px; max-width:300px; } #warn { bottom:130px; font-size:12px; padding:5px 10px; }
+    .overlay { padding:8px; align-items:center; } .card { max-height:100%; padding:12px 16px; } h1 { font-size:22px; } h1 small { margin-bottom:4px; } h2 { font-size:20px; margin-bottom:6px; } td { padding:3px 8px; font-size:14px; }
+    #menu .card { width:min(660px,100%); display:grid; grid-template-columns:1fr 1fr; column-gap:18px; } #menu h1, #menu .row, #menu details { grid-column:1/-1; } #menu .sub { display:none; } .opt { margin:3px 0; } .opt > span { width:78px; font-size:10px; letter-spacing:.06em; } .opt button { padding:6px 3px; font-size:12px; }
+    #menu .row { bottom:-12px; margin:6px -16px -12px; padding:8px 16px 10px; } button.primary { padding:9px 40px; font-size:16px; } details { margin-top:8px; }
+  }
 </style>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 </head>
 <body>
 <canvas id="view"></canvas>
 <canvas id="tv" aria-hidden="true"></canvas>
+<div id="fps" hidden>A medir…</div>
 
 <div id="hud" hidden>
   <div id="top" class="panel"><div id="clock">0:00</div><div><div id="pos"></div><div id="leg"></div></div></div>
@@ -123,8 +141,9 @@
     <div class="opt"><span>Nível</span><div id="o-level"><button value="0">Passeio</button><button value="1">Clube</button><button value="2">Campeão</button></div></div>
     <div class="opt"><span>Som</span><div id="o-sound"><button value="1">Com som</button><button value="0">Sem som</button></div></div>
     <div class="opt"><span>Grafismo TV</span><div id="o-tv"><button value="1">Com linhas</button><button value="0">Sem linhas</button></div></div>
-    <div class="opt"><span>Gráficos</span><div id="o-gfx"><button value="1">Realista</button><button value="0">Leve</button></div></div>
-    <div class="row"><button id="go" class="primary" disabled>A carregar…</button></div>
+    <div class="opt"><span>Gráficos</span><div id="o-gfx"><button value="2">Automático</button><button value="1">Realista</button><button value="0">Leve</button></div></div>
+    <div class="opt"><span>Medidor</span><div id="o-meter"><button value="0">Sem medidor</button><button value="1">Com medidor</button></div></div>
+    <div class="row"><button id="go" class="primary" disabled>A carregar…</button><button id="full" hidden>Ecrã inteiro</button></div>
     <details>
       <summary>Como se joga</summary>
       <p><kbd>←</kbd> <kbd>→</kbd> leme · <kbd>Espaço</kbd> virar ou cambar · <kbd>L</kbd> fixar o ângulo ao vento · <kbd>P</kbd> patilhão · <kbd>W</kbd> <kbd>S</kbd> caçar e folgar · <kbd>T</kbd> velas automáticas · <kbd>C</kbd> câmara · <kbd>G</kbd> grafismo TV · <kbd>M</kbd> som · <kbd>Esc</kbd> pausa. Arrasta o ecrã para rodar a vista.</p>
@@ -134,7 +153,7 @@
 </div>
 
 <div id="pause" class="overlay" hidden><div class="card panel"><h2>Pausa</h2><div class="row"><button id="resume">Continuar</button><button id="restart">Recomeçar</button><button class="snd" id="p-sound">Com som</button><button id="quit">Menu</button></div></div></div>
-<div id="results" class="overlay" hidden><div class="card panel"><h2>Classificação</h2><p class="sub">Campeonato Nacional Vouga</p><table><tbody id="table"></tbody></table><p class="sub" id="best"></p><div class="row"><button id="again" class="primary">Outra regata</button><button id="tomenu">Menu</button></div></div></div>
+<div id="results" class="overlay" hidden><div class="card panel"><h2>Classificação</h2><p class="sub">Campeonato Nacional Vouga</p><table><tbody id="table"></tbody></table><p class="sub" id="best"></p><p class="sub" id="test" hidden></p><div class="row"><button id="again" class="primary">Outra regata</button><button id="tomenu">Menu</button></div></div></div>
 
 <script>
   const falha = m => { if (document.getElementById('err')) return; const d = document.createElement('div'); d.id = 'err'; d.textContent = /WebGL/i.test(m) ? 'O jogo precisa da aceleração gráfica, que está desligada neste browser. No Chrome: Definições, Sistema, ligar «Usar aceleração gráfica quando disponível» e reiniciar o Chrome. Também podes experimentar noutro browser, como o Safari.' : 'O jogo não conseguiu arrancar: ' + (m || 'falha ao carregar um ficheiro'); document.body.append(d); };

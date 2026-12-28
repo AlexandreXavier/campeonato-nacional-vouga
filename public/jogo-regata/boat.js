@@ -283,11 +283,16 @@ function sailPoint(out, jib, u, v, beta, side, flap, time) {
   if (flap > 0.01) camber = camber * (1 - flap) + flap * Math.sin(u * 11 - time * 17 + v * 5) * 0.11 * c * u * 0.55;
   return out.set(side * (s * c * u + k * camber), z + dz, x - MID - k * c * u + s * camber);
 }
-function updateSail(sail, jib, beta, side, flap, time) {
-  const pos = sail.geo.attributes.position, p = new THREE.Vector3(), { NR, NC } = sail;
-  let n = 0;
-  for (let i = 0; i < NR; i++) for (let j = 0; j < NC; j++) { sailPoint(p, jib, j / (NC - 1), i / (NR - 1), beta, side, flap, time); pos.setXYZ(n++, p.x, p.y, p.z); }
-  pos.needsUpdate = true; sail.geo.computeVertexNormals();
+function updateSail(sail, jib, beta, side, flap, time) {   // a mesma conta de sailPoint, com o que é comum a cada régua feito uma só vez
+  const at = sail.geo.attributes.position, A = at.array, { NR, NC } = sail, tbl = table(jib); let n = 0;
+  for (let i = 0; i < NR; i++) {
+    const v = i / (NR - 1), t = sample(tbl, v), x = t[1], z = t[0], c = jib ? t[1] - t[3] : t[1] - t[2], b = beta + v * v * 0.2 * (1 - 0.5 * flap), s = Math.sin(b), k = Math.cos(b), dz = jib ? t[2] - t[0] : 0, foot = jib ? 0.216 * (1 - v) ** 6 : 0, full = c * 4 * (jib ? 0.11 : 0.085) * (jib && v > 0.9 ? (1 - v) * 10 : 1);
+    for (let j = 0; j < NC; j++) {
+      const u = j / (NC - 1); let camber = full * u * (1 - u) * (1.25 - 0.5 * u); if (flap > 0.01) camber = camber * (1 - flap) + flap * Math.sin(u * 11 - time * 17 + v * 5) * 0.11 * c * u * 0.55;
+      A[n++] = side * (s * c * u + k * camber); A[n++] = z + dz * u - foot * u * (1 - u); A[n++] = x - MID - k * c * u + s * camber;
+    }
+  }
+  at.needsUpdate = true; sail.geo.computeVertexNormals();
 }
 
 // ---------- tripulação (figuras genéricas, sem retratar ninguém) ----------
@@ -310,20 +315,21 @@ function dressed(lod, names, colors) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); return g;
 }
 function sailor(look, group, lod) {
+  const parts = [], part = (names, parent, shift = 0) => { const make = q => { const g = dressed(q, names, C); return shift ? g.translate(0.012, -0.572, 0) : g; }, m = mesh(make(lod), crewMat, parent); parts.push({ m, make, has: { [lod]: m.geometry } }); return m; };
   const C = [look.shirt, look.vest, look.skin, look.cap, 0x0b0c0e, look.shorts ?? 0x1a2130, 0xdedad0, 0xf4f3ee, look.glove ?? 0x24262a, look.hair ?? 0x2a211b];
   const g = new THREE.Group(); group.add(g); const upper = new THREE.Group(); g.add(upper);           // tronco: inclina para fora na prancha
-  mesh(dressed(lod, ['tronco'], C), crewMat, upper);
+  part(['tronco'], upper);
   const head = new THREE.Group(); head.position.set(-0.012, 0.55, 0); upper.add(head);
-  mesh(dressed(lod, ['cabeca', look.bare ? 'cabelo' : 'bone', ...(look.shades === false ? [] : ['oculos'])], C).translate(0.012, -0.572, 0), crewMat, head);
-  mesh(dressed(lod, ['pernas'], C), crewMat, g);
-  const seg = (n, len) => { const o = mesh(dressed(lod, [n], C), crewMat, upper); o.userData.len = len; return o; };
+  part(['cabeca', look.bare ? 'cabelo' : 'bone', ...(look.shades === false ? [] : ['oculos'])], head, 1);
+  part(['pernas'], g);
+  const seg = (n, len) => { const o = part([n], upper); o.userData.len = len; return o; };
   const X = new THREE.Vector3(), Yv = new THREE.Vector3(), Z = new THREE.Vector3(), R = new THREE.Matrix4(), fwdV = new THREE.Vector3(1, 0, 0);
   const bone = (o, a, b) => { o.position.copy(a); Yv.subVectors(b, a); const L = Yv.length(); Yv.divideScalar(L || 1); o.scale.y = Math.max(0.7, Math.min(1.25, L / o.userData.len)); Z.crossVectors(fwdV, Yv).normalize(); X.crossVectors(Yv, Z); R.makeBasis(X, Yv, Z); o.quaternion.setFromRotationMatrix(R); };
   const V = (x, y, z) => new THREE.Vector3(x, y, z), rest = look.hands || [[0.36, 0.2, -0.12], [0.36, 0.2, 0.12]];
   const arms = [-1, 1].map((s, i) => ({ s, u: seg('braco', 0.25), f: seg('antebraco', 0.25), hand: V(...rest[i]) }));
   const sh = V(0, 0, 0), el = V(0, 0, 0), d = V(0, 0, 0), h = V(0, 0, 0), bend = V(0, 0, 0);
   g.userData = {
-    upper, head, hands: arms.map(a => a.hand),
+    upper, head, hands: arms.map(a => a.hand), detail(q) { for (const p of parts) p.m.geometry = p.has[q] ??= p.make(q); },
     pose() { // ombro -> cotovelo -> mão, com braços de comprimento fixo
       for (const a of arms) {
         sh.set(0.005, 0.448, a.s * 0.186); h.copy(a.hand); d.subVectors(h, sh); let L = d.length(); if (L > 0.49) { d.multiplyScalar(0.49 / L); L = 0.49; h.copy(sh).add(d); }
@@ -402,7 +408,7 @@ export function makeBoat(opts) {
   // tripulantes: leme, meio e proa
   const looks = o.crew || [{ shirt: 0xc3151c, vest: 0x1c1f26, skin: 0xb98263, bare: true, hair: 0x2b2320 }, { shirt: 0xeceae4, vest: 0x39424f, skin: 0xc79173, bare: true, hair: 0x8b8a86, shades: false }, { shirt: 0x17213a, vest: 0x59616e, skin: 0xb57c5d, cap: 0x101830 }];
   const hands = [[[0.3, 0.16, -0.16], [0.36, 0.3, 0.1]], [[0.38, 0.22, -0.1], [0.34, 0.16, 0.13]], [[0.4, 0.24, -0.08], [0.3, 0.12, 0.17]]];
-  const crew = looks.map((l, i) => sailor({ hands: hands[i], ...l }, tilt, o.player ? 'hi' : 'lo'));
+  const crew = looks.map((l, i) => sailor({ hands: hands[i], ...l }, tilt, 'lo'));
   mergeStatic(tilt, new Set([...main.sides, ...jib.sides, ...Object.values(sheets), stick]));
   const crewX = [1.55, 2.35, 3.0], crewY = [1, 1, 1];
 
@@ -411,14 +417,16 @@ export function makeBoat(opts) {
   return {
     group: root, tilt,
     // b: estado de sim.Boat; t: tempo em segundos
-    update(b, t, dt) {
+    // calm: barco longe ou aparelho lento, as velas só se refazem de vez em quando
+    detail(q) { for (const c of crew) c.userData.detail(q); },
+    update(b, t, dt, calm = false) {
       sideNow += Math.max(-dt * 2.6, Math.min(dt * 2.6, b.tack - sideNow));   // a retranca passa de um bordo ao outro
       const side = sideNow >= 0 ? 1 : -1;
       const pass = Math.abs(sideNow);                        // 1 = assente; 0 = a meio da passagem
       const beta = b.boom * pass + 0.02, flap = b.capsize > 0 ? 0 : Math.min(1, (b.luff ? (b.hold ? 0.85 : 0.45) : 0) + (1 - pass) * 0.8);
-      updateSail(main, false, beta, side, flap, t);
+      if (!calm) updateSail(main, false, beta, side, flap, t);
       const jbeta = Math.min(1.45, b.boom * 0.85 + 0.12) * pass + 0.02;
-      updateSail(jib, true, jbeta, side, flap, t + 1.3);
+      if (!calm) updateSail(jib, true, jbeta, side, flap, t + 1.3);
       boom.rotation.y = -side * beta;
       // escotas
       const end = C.set(side * Math.sin(beta) * 3.15, 0.85, 3.93 - MID - Math.cos(beta) * 3.15);

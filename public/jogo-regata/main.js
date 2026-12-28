@@ -7,28 +7,29 @@ import { makeOcean, loadOceanTextures, skyEnvironment, waveH, SUN } from './ocea
 import { makePost } from './post.js';
 import { makeTV } from './tv.js';
 import { makeAudio } from './audio.js';
+import { LEVELS, makeGovernor, makeMeter } from './quality.js';
 
 const $ = id => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
-let pixelRatio = Math.min(devicePixelRatio, 1.75);
-renderer.setPixelRatio(pixelRatio);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+$('view').addEventListener('webglcontextlost', () => { window.__stop = true; }); $('view').addEventListener('webglcontextrestored', () => location.reload()); // o telemóvel pode tirar a placa gráfica a uma página em segundo plano
+const PHONE = matchMedia('(pointer:coarse)').matches;
+let pixelRatio = 1;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = PHONE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 6000);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
-const opts = Object.assign({ rivals: 5, wind: 12, tide: 0.5, laps: 1, level: 1, sound: 1, countdown: 30, tv: 1, gfx: matchMedia('(pointer:coarse)').matches ? 0 : 1 }, JSON.parse(store.get('vouga-opts') || '{}'));
-const HI = !!opts.gfx && renderer.capabilities.isWebGL2;
+const opts = Object.assign({ rivals: 5, wind: 12, tide: 0.5, laps: 1, level: 1, sound: 1, countdown: 30, tv: 1, graf: 2, meter: 0 }, JSON.parse(store.get('vouga-opts') || '{}'));
+if (new URLSearchParams(location.search).has('teste') || 'medidor' in document.documentElement.dataset) opts.meter = 1; // página de teste: medidor sempre à vista ao abrir
 const tex = await loadOceanTextures(renderer);
 scene.environment = skyEnvironment(renderer, tex.sky);
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.6);
-sun.castShadow = true; sun.shadow.mapSize.set(HI ? 2048 : 1024, HI ? 2048 : 1024);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 90 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 const world = makeWorld(scene);
-const ocean = makeOcean(renderer, scene, tex, HI);
-const post = HI ? makePost(renderer) : null;
+const ocean = makeOcean(renderer, scene, tex);
+let post = null, level = 0;
 const tv = makeTV($('tv'), ocean);
 const audio = makeAudio();
 
@@ -47,6 +48,23 @@ function rivalView({ id: i, name, sail, color, year }) {
   }
   return rivalViews.get(sail);
 }
+
+// ---------- qualidade gráfica ----------
+// graf: 2 automático (mede a fluidez e ajusta), 1 realista, 0 leve; nos três casos a resolução acompanha o aparelho
+const RANGE = { 2: [0, PHONE ? 2 : 3], 1: [3, 3], 0: [0, 1] };
+const meter = makeMeter(), saved = JSON.parse(store.get('vouga-nivel') || 'null');
+const gov = makeGovernor({
+  level: opts.graf === 1 ? 3 : opts.graf === 0 || PHONE ? Math.min(1, saved?.level ?? 1) : saved?.level ?? 3, ratio: saved?.ratio, min: RANGE[opts.graf][0], max: RANGE[opts.graf][1], dpr: devicePixelRatio,
+  apply(l, ratio) {
+    level = l; pixelRatio = ratio; renderer.setPixelRatio(ratio); ocean.setLevel(l); playerView.detail(l > 1 ? 'hi' : 'lo');
+    if (l > 1) post ??= makePost(renderer);
+    const map = l > 1 ? 2048 : 1024; sun.castShadow = l > 0;
+    if (sun.shadow.mapSize.x !== map) { sun.shadow.mapSize.set(map, map); sun.shadow.map?.dispose(); sun.shadow.map = null; }
+    if (opts.graf === 2) store.set('vouga-nivel', JSON.stringify({ level: l, ratio })); meter.settle(); resize();
+  },
+});
+const GPU = (() => { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)).replace(/ANGLE \((.*)\)/, '$1').split(',').map(t => t.trim()).find(t => /mali|adreno|apple|powervr|xclipse|geforce|radeon|intel|swift/i.test(t))?.slice(0, 40) ?? ''; })();
+const canvasSize = () => `${$('view').width} x ${$('view').height}`;
 
 // ---------- estado ----------
 let race, views = [], mode = 'menu', time = 0, camMode = 0, lockShown = false, banner = 0, resultTimer = 0;
@@ -88,7 +106,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP') act('board');
   if (e.code === 'KeyT') act('auto');
   if (e.code === 'KeyC') nextCam();
-  if (e.code === 'KeyF') showFps = !showFps;
+  if (e.code === 'KeyF') setMeter(!opts.meter);
   if (e.code === 'KeyG') { setTV(!opts.tv); say(opts.tv ? 'Grafismo TV ligado' : 'Grafismo TV desligado'); }
   if (e.code === 'KeyM') { setSound(!opts.sound); say(opts.sound ? 'Som ligado' : 'Som desligado'); }
   if (e.code === 'Escape') setPause(mode === 'race');
@@ -127,8 +145,16 @@ function setSound(on) {
 }
 function setTV(on) { opts.tv = on ? 1 : 0; store.set('vouga-opts', JSON.stringify(opts)); for (const b of $('o-tv').children) b.setAttribute('aria-pressed', String(+b.value === opts.tv)); }
 $('o-tv').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTV(+b.value === 1); }); setTV(!!opts.tv);
-for (const b of $('o-gfx').children) b.setAttribute('aria-pressed', String(+b.value === +HI));
-$('o-gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || +b.value === +HI) return; opts.gfx = +b.value; store.set('vouga-opts', JSON.stringify(opts)); b.textContent = 'A mudar…'; location.reload(); });
+const pressed = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', String(+b.value === +v)); };
+function setMeter(on) { opts.meter = on ? 1 : 0; store.set('vouga-opts', JSON.stringify(opts)); pressed('o-meter', opts.meter); $('fps').hidden = !on; }
+$('o-meter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setMeter(+b.value === 1); }); setMeter(!!opts.meter);
+$('o-gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || +b.value === opts.graf) return; opts.graf = +b.value; store.set('vouga-opts', JSON.stringify(opts)); pressed('o-gfx', opts.graf); gov.limits(...RANGE[opts.graf], opts.graf === 1 ? 3 : opts.graf === 0 || PHONE ? 1 : 3); });
+pressed('o-gfx', opts.graf);
+// ecrã inteiro: num telemóvel deitado, a barra do browser rouba muito espaço
+$('full').hidden = !(PHONE && document.fullscreenEnabled);
+$('full').addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}));
+let awake = null; const keepAwake = () => { if (PHONE && mode === 'race' && document.visibilityState === 'visible') navigator.wakeLock?.request('screen').then(l => { awake?.release(); awake = l; }).catch(() => {}); }; // o ecrã não se apaga a meio da regata
+document.addEventListener('visibilitychange', () => { meter.settle(); keepAwake(); });
 $('o-sound').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSound(+b.value === 1); });
 $('p-sound').addEventListener('click', () => setSound(!opts.sound));
 setSound(!!opts.sound);
@@ -139,7 +165,7 @@ for (const key of ['rivals', 'wind', 'tide', 'laps', 'level']) {
   paint();
 }
 function start() {
-  audio.start(); document.activeElement?.blur(); mode = 'race'; newRace(); camMode = 0; orbit.yaw = orbit.pitch = 0; orbit.zoom = 1; camPsi = race.player.psi; show(null);
+  audio.start(); document.activeElement?.blur(); mode = 'race'; newRace(); camMode = 0; orbit.yaw = orbit.pitch = 0; orbit.zoom = 1; camPsi = race.player.psi; show(null); meter.begin(); keepAwake();
   say('Aproxima-te da linha e cruza-a para norte depois do sinal', 7);
 }
 $('go').addEventListener('click', start);
@@ -171,6 +197,8 @@ function results() {
   const k = `vouga-best-${opts.laps}-${opts.wind}`, order = race.standings();
   $('table').replaceChildren(...order.map((b, i) => { const tr = document.createElement('tr'); if (b.player) tr.className = 'me'; for (const t of [i + 1 + '.º', who(b), b.finish !== null ? fmt(b.finish) : 'em prova']) { const td = document.createElement('td'); td.textContent = t; tr.append(td); } return tr; }));
   $('best').textContent = store.get(k) ? `O teu melhor tempo com este vento e percurso: ${fmt(+store.get(k))}` : '';
+  $('test').hidden = !opts.meter;
+  $('test').textContent = `Fluidez: média ${meter.mean.toFixed(0)}, mínimo ${meter.low.toFixed(0)} imagens/s · ${LEVELS[level].name} · ${canvasSize()} · ${GPU}${/Android [\d.]+/.exec(navigator.userAgent)?.[0].replace(/^/, ' · ') ?? ''}`;
   mode = 'results'; show('results');
 }
 
@@ -259,7 +287,7 @@ function updateCamera(dt) {
   const around = (yaw, dist, height) => want.set(boat.x - Math.sin(yaw) * dist, height, boat.z + Math.cos(yaw) * dist);
   const narrow = camera.aspect < 1 ? 1.45 : 1;
   if (mode === 'menu') { const a = time * 0.07 + 2.2; around(b.psi + a, 15 * narrow, 3.6); aim.set(boat.x, 2.9, boat.z); snap = 2; }
-  else if (camMode === 0) { const yaw = camPsi + orbit.yaw + b.tack * 0.3; around(yaw, 14.5 * orbit.zoom * narrow, 4.6 * orbit.zoom + orbit.pitch * 12); aim.set(boat.x + Math.sin(camPsi) * 4, 2.6, boat.z - Math.cos(camPsi) * 4); }
+  else if (camMode === 0) { const up = narrow > 1, ahead = up ? 1.5 : 4, yaw = camPsi + orbit.yaw + b.tack * (up ? 0.12 : 0.3); around(yaw, 14.5 * orbit.zoom * narrow, 4.6 * orbit.zoom + orbit.pitch * 12); aim.set(boat.x + Math.sin(camPsi) * ahead, 2.6, boat.z - Math.cos(camPsi) * ahead); }
   else if (camMode === 1) { // helicóptero: por trás da frota, de cima, com o horizonte à vista
     const down = race.player.started && race.course[b.leg] !== 'W', to = race.wind.base + (down ? Math.PI : 0); heliYaw += wrap(to - heliYaw) * Math.min(1, dt * 0.7);
     const yaw = heliYaw + orbit.yaw + Math.sin(time * 0.13) * 0.05, z = orbit.zoom * narrow; around(yaw, 38 * z, (13.5 + Math.sin(time * 0.21) * 0.5) * z + orbit.pitch * 25);
@@ -294,7 +322,9 @@ function step(dt) {
   input(dt); race.step(dt);
   const ev = race.events.splice(0); if (mode === 'race') ev.forEach(handle);
 }
+let turn = 0;
 function sync(dt) {
+  turn++;
   const u = ocean.u;
   ocean.setSea(race.wind.tws);
   u.uWind.value.set(-Math.sin(race.wind.base), Math.cos(race.wind.base));
@@ -304,7 +334,8 @@ function sync(dt) {
     const h0 = waveH(b.x, b.z, time), h1 = waveH(b.x + f.x * 2.5, b.z + f.z * 2.5, time), h2 = waveH(b.x - f.x * 2.5, b.z - f.z * 2.5, time);
     g.position.set(b.x, h0 * 0.8, b.z);
     g.rotation.set(Math.atan2(h2 - h1, 5) * 0.8, Math.PI - b.psi, 0);
-    views[i].update(b, time, dt);
+    // aparelho lento: as velas dos barcos mais longe refazem-se em imagens alternadas
+    views[i].update(b, time, dt, level < 2 && i > 0 && (turn + i) % (Math.hypot(b.x - race.player.x, b.z - race.player.z) > 45 ? 4 : 2) !== 0);
   });
   for (const k of ['W', 'L', 'pin', 'cr']) { const m = world.marks[k]; m.position.y = waveH(m.position.x, m.position.z, time) * 0.8; }
   ocean.update(race.boats, dt, time);
@@ -318,7 +349,7 @@ function sync(dt) {
 }
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); tv.resize(w, h); ocean.spray.uH.value = h * pixelRatio * 0.5;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); tv.resize(w, h, level ? 2 : 1.25); ocean.spray.uH.value = h * pixelRatio * 0.5;
 }
 addEventListener('resize', resize);
 
@@ -327,13 +358,12 @@ function draw() {
   // a textura fina das esteiras segue a zona para onde a câmara olha
   focus.set(race.player.x, 0, race.player.z).lerp(camAim, 0.3);
   ocean.prepass(camera, focus); draws = renderer.info.render.calls;
-  if (post) post.render(scene, camera); else renderer.render(scene, camera);
+  if (post && level > 1) post.render(scene, camera); else renderer.render(scene, camera);
 }
-let last = performance.now(), acc = 0, frames = 0, slow = 0, lastBeep = 0, fps = 0, showFps = false;
-const canvasSize = () => `${$('view').width} x ${$('view').height}`;
+let last = performance.now(), acc = 0, lastBeep = 0, drawn = false;
 function frame(now) {
   if (window.__stop) return;
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const real = (now - last) / 1000, dt = Math.min(0.1, real); last = now;
   if (mode !== 'pause') {
     time += dt; acc += dt;
     while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; }
@@ -343,13 +373,9 @@ function frame(now) {
     sync(dt);
   }
   draw();
-  // baixa a resolução se a máquina não aguentar
-  frames++; slow += dt;
-  if (frames >= 75) {
-    fps = frames / slow; frames = slow = 0;
-    if (fps < 42 && document.visibilityState === 'visible') { if (pixelRatio > 0.75) { pixelRatio = Math.max(0.7, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); resize(); } else if (fps < 30) ocean.simplify(); }
-    if (showFps) say(`${fps.toFixed(0)} imagens/s · ${canvasSize()}`, 3);
-  }
+  if (!drawn) { drawn = true; $('go').disabled = false; $('go').textContent = 'Largar'; }
+  const fps = document.visibilityState === 'visible' && mode !== 'pause' ? meter.frame(real) : 0;
+  if (fps) { gov.sample(fps, mode === 'menu'); if (opts.meter) $('fps').textContent = `${fps.toFixed(0)} imagens/s · ${LEVELS[level].name} · ${canvasSize()}`; }
   requestAnimationFrame(frame);
 }
 
@@ -357,7 +383,6 @@ window.claude?.hot?.snapshot?.(() => ({ opts }));
 resize(); newRace(true);
 camPos.set(race.player.x + 12, 5, race.player.z + 12);
 show('menu');
-$('go').disabled = false; $('go').textContent = 'Largar';
 requestAnimationFrame(frame);
-window.__game = { start, step, sync, render: draw, scene, renderer, info: () => ({ fps, size: canvasSize(), calls: draws, tris: renderer.info.render.triangles }),
+window.__game = { start, step, sync, render: draw, scene, renderer, setLevel: (l, r) => { gov.limits(l, l, l); }, info: () => ({ fps: meter.fps, level, ratio: pixelRatio, size: canvasSize(), calls: draws, tris: renderer.info.render.triangles }),
   shotFrom(c, a, f, k = 0) { const g = views[k].group; g.updateMatrixWorld(true); camera.position.copy(g.localToWorld(new THREE.Vector3(...c))); camera.up.set(0, 1, 0); camera.lookAt(g.localToWorld(new THREE.Vector3(...a))); camera.fov = f; camera.updateProjectionMatrix(); }, get race() { return race; }, setCam: i => { camMode = i; }, tick(n, d = 1 / 30) { for (let i = 0; i < n; i++) { time += d; step(d); sync(d); } } };

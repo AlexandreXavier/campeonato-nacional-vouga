@@ -13,7 +13,7 @@ export function makeTV(canvas, ocean) {
   // rival com quem se compara: o que vai à frente ou, se fores em primeiro, o segundo
   function rival(race) { const o = race.standings(), i = o.findIndex(q => q.player); return o[i === 0 ? 1 : i - 1]; }
   return {
-    resize(w, h) { W = w; H = h; R = Math.min(devicePixelRatio, 2); canvas.width = w * R; canvas.height = h * R; },
+    resize(w, h, most = 2) { W = w; H = h; R = Math.min(devicePixelRatio, most); canvas.width = w * R; canvas.height = h * R; },
     clear() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); ocean.u.uLad.value[0].w = ocean.u.uLad.value[1].w = 0; ready = false; alpha = 0; },
     draw(race, views, cam, camMode, dt) {
       g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, W, H);
