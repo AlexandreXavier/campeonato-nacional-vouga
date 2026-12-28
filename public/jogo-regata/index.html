@@ -137,7 +137,7 @@
 <div id="results" class="overlay" hidden><div class="card panel"><h2>Classificação</h2><p class="sub">Campeonato Nacional Vouga</p><table><tbody id="table"></tbody></table><p class="sub" id="best"></p><div class="row"><button id="again" class="primary">Outra regata</button><button id="tomenu">Menu</button></div></div></div>
 
 <script>
-  const falha = m => { if (document.getElementById('err')) return; const d = document.createElement('div'); d.id = 'err'; d.textContent = 'O jogo não conseguiu arrancar: ' + (m || 'falha ao carregar um ficheiro'); document.body.append(d); };
+  const falha = m => { if (document.getElementById('err')) return; const d = document.createElement('div'); d.id = 'err'; d.textContent = /WebGL/i.test(m) ? 'O jogo precisa da aceleração gráfica, que está desligada neste browser. No Chrome: Definições, Sistema, ligar «Usar aceleração gráfica quando disponível» e reiniciar o Chrome. Também podes experimentar noutro browser, como o Safari.' : 'O jogo não conseguiu arrancar: ' + (m || 'falha ao carregar um ficheiro'); document.body.append(d); };
   addEventListener('error', e => falha(e.message)); addEventListener('unhandledrejection', e => falha(e.reason?.message));
 </script>
 <script type="module" src="main.js"></script>
