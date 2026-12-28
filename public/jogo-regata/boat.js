@@ -2,6 +2,7 @@
 // Modelo: x popa->proa, y bombordo, z cima. Cena three: X = y (bombordo), Y = z, Z = x - MID (proa em +Z).
 import * as THREE from 'three';
 import G from './geo.js';
+import GENTE from './gente.js';
 
 const MID = 3.15, LOA = 6.295;
 export const P = (x, y, z) => new THREE.Vector3(y, z, x - MID);
@@ -127,11 +128,13 @@ function hull(o, group) {
 }
 
 // ---------- convés: ripas claras com juntas escuras que seguem a borda ----------
-let deckTex;
-function deckTexture() {
-  return deckTex ||= canvas(2048, 640, (c, w, h) => {
+const deckTex = {};
+function deckTexture(base = '#d3a970') {
+  return deckTex[base] ||= canvas(2048, 640, (c, w, h) => {
     const px = x => x / LOA * w, py = y => (1 - (y + 1) / 2) * h;
-    c.fillStyle = '#dcb77e'; c.fillRect(0, 0, w, h);
+    c.fillStyle = base; c.fillRect(0, 0, w, h);
+    let sd = 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 700; i++) { c.fillStyle = rr() < 0.5 ? 'rgba(80,45,15,.05)' : 'rgba(255,245,225,.07)'; c.fillRect(rr() * w, rr() * h, 60 + rr() * 260, 2 + rr() * 5); }
     const line = (off, s, wd, style) => {
       c.strokeStyle = style; c.lineWidth = wd; c.beginPath();
       let pen = false;
@@ -142,18 +145,18 @@ function deckTexture() {
       c.stroke();
     };
     for (const s of [1, -1]) {
-      for (let k = 1; k < 19; k++) line(0.05 + k * 0.047, s, 3.2, '#4a2c14');
+      for (let k = 1; k < 19; k++) line(0.05 + k * 0.047, s, 3.4, '#4a2c14');
       line(0.035, s, 25, '#80431f'); line(0.075, s, 3, '#2a1408'); line(0.004, s, 5, '#d8b07a');
     }
     c.fillStyle = '#80431f'; c.fillRect(0, py(0.065), w, py(-0.065) - py(0.065));
     c.fillStyle = '#2a1408'; c.fillRect(0, py(0.065), w, 3); c.fillRect(0, py(-0.065), w, 3);
   });
 }
-function deck(group) {
+function deck(group, base) {
   const xs = [];
   for (let x = 0; x < 6.26; x += 0.11) if (Math.abs(x - CX0) > 0.03 && Math.abs(x - CX1) > 0.03) xs.push(x);
   xs.push(CX0 - 0.001, CX0 + 0.001, CX1, CX1 + 0.001, 6.29); xs.sort((a, b) => a - b);
-  const mat = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.32, side: THREE.DoubleSide });
+  const mat = new THREE.MeshStandardMaterial({ map: deckTexture(base), roughness: 0.38, side: THREE.DoubleSide });
   for (const s of [1, -1]) {
     const rows = xs.map(x => {
       const b = Math.max(beam(x), 0.012), h = Math.min(cockHalf(x), b - 0.02);
@@ -168,7 +171,7 @@ function deck(group) {
   for (const s of [1, -1]) {
     const pts = CP.map(([x, y]) => [x, s * y]);
     const wall = pts.map(([x, y]) => [P(x, y, deckZ(x, y) - 0.02), P(x, y, deckZ(x, y) + 0.075)]);
-    const m = M.mahog.clone(); m.side = THREE.DoubleSide;
+    const m = (M.mahog2 ||= Object.assign(M.mahog.clone(), { side: THREE.DoubleSide }));
     mesh(grid(wall), m, group);
     tube(wall.map(w => w[1]), 0.016, M.mahog, group);
     // verdugo / régua da borda
@@ -183,7 +186,7 @@ function deck(group) {
   const x = CX0; tube([P(x, -cockHalf(x + 0.002), deckZ(x, 0.47) + 0.07), P(x, 0, centre(x) + 0.075), P(x, cockHalf(x + 0.002), deckZ(x, 0.47) + 0.07)], 0.018, M.mahog, group);
   // paneiro, costuras, caixa do patilhão e banco de ré
   const floor = CP.filter(([x]) => x > 1.3 && x < 3.75).map(([x, y]) => [x, Math.min(y, 0.56)]);
-  mesh(grid([[1.0, 0.45], ...floor].map(([x, y]) => [P(x, -y, -0.085), P(x, y, -0.085)]), null, false), Object.assign(M.floor.clone(), { side: THREE.DoubleSide }), group, false);
+  mesh(grid([[1.0, 0.45], ...floor].map(([x, y]) => [P(x, -y, -0.085), P(x, y, -0.085)]), null, false), (M.floor2 ||= Object.assign(M.floor.clone(), { side: THREE.DoubleSide })), group, false);
   for (let y = -0.48; y <= 0.49; y += 0.12) tube([P(1.3, y, -0.08), P(3.4, y, -0.08)], 0.004, M.black, group, 1, 3);
   const box = (x, y, z, lx, ly, lz, m) => { const b = mesh(new THREE.BoxGeometry(ly, lz, lx), m, group); b.position.copy(P(x, y, z)); return b; };
   box(3.09, 0, 0.06, 1.28, 0.09, 0.29, M.mahog);
@@ -200,15 +203,16 @@ function sailTextures(o, jib) {
     c.clearRect(0, 0, w, h);
     c.fillStyle = o.sail || '#f3f1ea'; c.fillRect(0, 0, w, h);
     // panos e costuras
-    c.strokeStyle = 'rgba(120,112,95,.42)'; c.lineWidth = 2.5; c.setLineDash([9, 3]);
+    for (let k = 0; k < 10; k++) { c.fillStyle = k % 2 ? 'rgba(120,125,120,.035)' : 'rgba(255,255,250,.10)'; const v = 0.08 + k * 0.115, q = jib ? 0.14 : 0.03; c.beginPath(); c.moveTo(X(0), Y(v - q)); c.lineTo(X(1), Y(v)); c.lineTo(X(1), Y(v + 0.115)); c.lineTo(X(0), Y(v + 0.115 - q)); c.fill(); }
+    c.strokeStyle = 'rgba(120,112,95,.34)'; c.lineWidth = 2.2; c.setLineDash([7, 3]);
     for (let v = 0.08; v < 1.1; v += 0.115) { c.beginPath(); c.moveTo(X(0), Y(v - (jib ? 0.14 : 0.03))); c.lineTo(X(1), Y(v)); c.stroke(); }
     if (jib) for (const v of [0.3, 0.62]) { c.beginPath(); c.moveTo(X(1), Y(0)); c.lineTo(X(0), Y(v)); c.stroke(); }
     c.setLineDash([]);
     // reforços nos punhos
-    c.fillStyle = 'rgba(205,198,180,.5)';
+    c.fillStyle = 'rgba(214,209,196,.38)';
     for (const [u, v, a, b] of [[0, 0, 1, 1], [1, 0, -1, 1], [0, 1, 1, -1]]) { c.beginPath(); c.moveTo(X(u), Y(v)); c.lineTo(X(u + a * 0.2), Y(v)); c.quadraticCurveTo(X(u + a * 0.11), Y(v + b * 0.05), X(u), Y(v + b * 0.1)); c.fill(); }
     // réguas
-    if (!jib) for (const v of [0.26, 0.45, 0.64, 0.82]) { c.strokeStyle = 'rgba(150,135,105,.75)'; c.lineWidth = 11; c.beginPath(); c.moveTo(X(0.62), Y(v - 0.004)); c.lineTo(X(1), Y(v + 0.008)); c.stroke(); }
+    if (!jib) for (const v of [0.26, 0.45, 0.64, 0.82]) { c.strokeStyle = 'rgba(168,160,140,.38)'; c.lineWidth = 9; c.beginPath(); c.moveTo(X(0.62), Y(v - 0.004)); c.lineTo(X(1), Y(v + 0.008)); c.stroke(); }
     // janela com rede
     const win = jib ? [[0.34, 0.075], [0.9, 0.055], [0.9, 0.17], [0.34, 0.19]] : [[0.3, 0.085], [0.82, 0.095], [0.82, 0.16], [0.3, 0.155]];
     c.save(); c.beginPath(); win.forEach(([u, v], i) => i ? c.lineTo(X(u), Y(v)) : c.moveTo(X(u), Y(v))); c.closePath(); c.clip();
@@ -226,21 +230,41 @@ function sailTextures(o, jib) {
       mark(0.14, 0.22, 2.1, 5.7, () => { c.fillStyle = '#c8202a'; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = '700 12px Georgia'; c.fillText('V', 0, 1); });
     } else {
       mark(0.42, 0.775, 1.5, 7.2, () => { c.fillStyle = '#d6131f'; c.font = '900 52px "Arial Narrow", Arial'; c.fillText('V', 0, 0); });
-      mark(0.44, 0.69, 1.75, 7.2, () => { c.fillStyle = '#1b4fa8'; c.font = '800 34px "Arial Narrow", Arial'; c.fillText(o.number, 0, 0, 120); });
+      mark(0.44, 0.69, 1.75, 7.2, () => { c.fillStyle = '#1f5fae'; c.font = '800 40px "Arial Narrow", Arial'; c.fillText(o.number, 0, 0, 142); });
     }
   });
   return [paint(false), paint(true)];
 }
-const NR = 17, NC = 13;
+// relevo do pano: costuras, réguas e rugas que saem dos punhos
+const bumps = {};
+const clothBump = jib => bumps[jib] ||= canvas(1024, 1024, (c, w, h) => {
+  c.fillStyle = '#808080'; c.fillRect(0, 0, w, h);
+  let s = jib ? 31 : 17; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, X = u => u * w, Y = v => (1 - v) * h;
+  c.filter = 'blur(7px)';
+  for (const [u, v, a0, a1, n, L] of [[0, 0, 0.05, 1.45, 26, 0.34], [1, 0, 1.7, 3.05, 34, 0.42], [0, 1, -1.5, -0.7, 14, 0.2]]) for (let i = 0; i < n; i++) {
+    const a = a0 + (a1 - a0) * r(), q = L * (0.4 + r() * 0.8); c.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.20)' : 'rgba(0,0,0,.20)'; c.lineWidth = 6 + r() * 16;
+    c.beginPath(); c.moveTo(X(u + Math.cos(a) * 0.03), Y(v + Math.sin(a) * 0.03)); c.lineTo(X(u + Math.cos(a) * q), Y(v + Math.sin(a) * q)); c.stroke(); }
+  for (let i = 0; i < 46; i++) { const x = r() * w, y = r() * h; c.strokeStyle = r() < 0.5 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.10)'; c.lineWidth = 12 + r() * 30; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - 0.5) * 420, y + (r() - 0.5) * 170); c.stroke(); }
+  c.filter = 'blur(1.2px)'; c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 4;
+  for (let v = 0.08; v < 1.1; v += 0.115) { c.beginPath(); c.moveTo(X(0), Y(v - (jib ? 0.14 : 0.03))); c.lineTo(X(1), Y(v)); c.stroke(); }
+  if (!jib) for (const v of [0.26, 0.45, 0.64, 0.82]) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 9; c.beginPath(); c.moveTo(X(0.62), Y(v - 0.004)); c.lineTo(X(1), Y(v + 0.008)); c.stroke(); }
+});
+// o sol atravessa o pano: a face à sombra brilha com a luz que vem do outro lado
+const sunThrough = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+    reflectedLight.directDiffuse += diffuseColor.rgb*directionalLights[0].color*RECIPROCAL_PI*vec3(.66,.62,.54)*max(dot(-normal,directionalLights[0].direction),0.);
+  #endif`); };
 function makeSail(o, jib, group) {
-  const tex = sailTextures(o, jib);
+  const NR = o.player ? 29 : 17, NC = o.player ? 19 : 13;
+  const tex = sailTextures(o, jib), bump = clothBump(jib);
   const rows = Array.from({ length: NR }, () => Array.from({ length: NC }, () => new THREE.Vector3()));
   const geo = grid(rows, (i, j) => [j / (NC - 1), i / (NR - 1)]);
   const sides = [[tex[0], THREE.FrontSide], [tex[1], THREE.BackSide]].map(([map, side]) => {
-    const m = mesh(geo, new THREE.MeshStandardMaterial({ map, side, roughness: 0.75, transparent: true, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.14 }), group, side === THREE.FrontSide);
+    const mat = new THREE.MeshStandardMaterial({ map, side, roughness: 0.62, transparent: true, bumpMap: bump, bumpScale: 2.2, envMapIntensity: 0.9 }); mat.onBeforeCompile = sunThrough;
+    const m = mesh(geo, mat, group, side === THREE.FrontSide);
     m.frustumCulled = false; m.material.shadowSide = THREE.DoubleSide; return m;
   });
-  return { geo, sides, rows };
+  return { geo, sides, NR, NC };
 }
 const table = jib => jib ? G.jib : G.main;
 function sample(tbl, v) {
@@ -260,56 +284,82 @@ function sailPoint(out, jib, u, v, beta, side, flap, time) {
   return out.set(side * (s * c * u + k * camber), z + dz, x - MID - k * c * u + s * camber);
 }
 function updateSail(sail, jib, beta, side, flap, time) {
-  const pos = sail.geo.attributes.position, p = new THREE.Vector3();
+  const pos = sail.geo.attributes.position, p = new THREE.Vector3(), { NR, NC } = sail;
   let n = 0;
   for (let i = 0; i < NR; i++) for (let j = 0; j < NC; j++) { sailPoint(p, jib, j / (NC - 1), i / (NR - 1), beta, side, flap, time); pos.setXYZ(n++, p.x, p.y, p.z); }
   pos.needsUpdate = true; sail.geo.computeVertexNormals();
 }
 
 // ---------- tripulação (figuras genéricas, sem retratar ninguém) ----------
-const capG = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8).translate(0, l / 2, 0);
-let body;
-function sailor(look, group) {
-  body ||= { torso: capG(0.155, 0.34), upper: capG(0.055, 0.25), fore: capG(0.045, 0.24), thigh: capG(0.085, 0.36), shin: capG(0.062, 0.36), head: new THREE.SphereGeometry(0.115, 16, 12),
-    cap: new THREE.SphereGeometry(0.122, 16, 8, 0, 7, 0, 1.35), peak: new THREE.BoxGeometry(0.12, 0.015, 0.11), shades: new THREE.BoxGeometry(0.05, 0.035, 0.17), shoe: new THREE.BoxGeometry(0.22, 0.09, 0.11), vest: capG(0.17, 0.2) };
-  const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 });
-  const shirt = mat(look.shirt), vest = mat(look.vest), trousers = mat(0x1d2533), skin = mat(look.skin), cap = mat(look.cap), shoe = mat(0xe7e4dc);
-  const g = new THREE.Group(); group.add(g);
-  const upper = new THREE.Group(); g.add(upper);           // tronco: inclina para fora na prancha
-  const add = (geo, m, parent, x = 0, y = 0, z = 0) => { const o = mesh(geo, m, parent); o.position.set(x, y, z); return o; };
-  add(body.torso, shirt, upper, 0, 0.06, 0).scale.z = 1.18;
-  add(body.vest, vest, upper, 0, 0.14, 0).scale.set(1.02, 1, 1.2);
-  const head = new THREE.Group(); head.position.set(0.02, 0.72, 0); upper.add(head);
-  add(body.head, skin, head); add(body.cap, cap, head, 0, 0.015, 0); add(body.peak, cap, head, 0.13, 0.055, 0); add(body.shades, M.black, head, 0.095, 0.012, 0);
-  const seg = (geo, m, parent, len) => { const o = mesh(geo, m, parent); o.userData.len = len; return o; };
-  const bone = (o, a, b) => { o.position.copy(a); tmp.subVectors(b, a); o.scale.y = tmp.length() / o.userData.len; o.quaternion.setFromUnitVectors(UP, tmp.normalize()); };
-  const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const arms = [-1, 1].map(s => ({ s, u: seg(body.upper, shirt, upper, 0.25), f: seg(body.fore, skin, upper, 0.24), hand: V(0.34, 0.27, s * 0.14) }));
-  for (const s of [-1, 1]) {
-    bone(seg(body.thigh, trousers, g, 0.36), V(0, 0.05, s * 0.11), V(0.4, 0.14, s * 0.13));
-    bone(seg(body.shin, trousers, g, 0.36), V(0.4, 0.14, s * 0.13), V(0.62, -0.19, s * 0.14));
-    add(body.shoe, shoe, g, 0.68, -0.22, s * 0.14);
+const bodies = {};
+function bodyPart(lod, name) {
+  return bodies[lod + name] ||= (() => {
+    const q = GENTE[lod][name], raw = b => Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer, v = new Int16Array(raw(q.v)), g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(v, x => x / 20000), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(q.i)), 1)); g.computeVertexNormals(); g.userData.r = q.r; return g;
+  })();
+}
+const crewMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 });
+// junta as peças pedidas numa só malha, com as cores desta pessoa
+function dressed(lod, names, colors) {
+  const pos = [], nor = [], colr = [], idx = []; let o = 0; const c = new THREE.Color();
+  for (const n of names) {
+    const g = bodyPart(lod, n), P = g.attributes.position.array, N = g.attributes.normal.array; for (let k = 0; k < P.length; k++) { pos.push(P[k]); nor.push(N[k]); }
+    for (const [reg, count] of g.userData.r) { c.setHex(colors[reg]); for (let k = 0; k < count; k++) colr.push(c.r, c.g, c.b); }
+    for (const k of g.index.array) idx.push(k + o); o += P.length / 3;
   }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); return g;
+}
+function sailor(look, group, lod) {
+  const C = [look.shirt, look.vest, look.skin, look.cap, 0x0b0c0e, look.shorts ?? 0x1a2130, 0xdedad0, 0xf4f3ee, look.glove ?? 0x24262a, look.hair ?? 0x2a211b];
+  const g = new THREE.Group(); group.add(g); const upper = new THREE.Group(); g.add(upper);           // tronco: inclina para fora na prancha
+  mesh(dressed(lod, ['tronco'], C), crewMat, upper);
+  const head = new THREE.Group(); head.position.set(-0.012, 0.55, 0); upper.add(head);
+  mesh(dressed(lod, ['cabeca', look.bare ? 'cabelo' : 'bone', ...(look.shades === false ? [] : ['oculos'])], C).translate(0.012, -0.572, 0), crewMat, head);
+  mesh(dressed(lod, ['pernas'], C), crewMat, g);
+  const seg = (n, len) => { const o = mesh(dressed(lod, [n], C), crewMat, upper); o.userData.len = len; return o; };
+  const X = new THREE.Vector3(), Yv = new THREE.Vector3(), Z = new THREE.Vector3(), R = new THREE.Matrix4(), fwdV = new THREE.Vector3(1, 0, 0);
+  const bone = (o, a, b) => { o.position.copy(a); Yv.subVectors(b, a); const L = Yv.length(); Yv.divideScalar(L || 1); o.scale.y = Math.max(0.7, Math.min(1.25, L / o.userData.len)); Z.crossVectors(fwdV, Yv).normalize(); X.crossVectors(Yv, Z); R.makeBasis(X, Yv, Z); o.quaternion.setFromRotationMatrix(R); };
+  const V = (x, y, z) => new THREE.Vector3(x, y, z), rest = look.hands || [[0.36, 0.2, -0.12], [0.36, 0.2, 0.12]];
+  const arms = [-1, 1].map((s, i) => ({ s, u: seg('braco', 0.25), f: seg('antebraco', 0.25), hand: V(...rest[i]) }));
+  const sh = V(0, 0, 0), el = V(0, 0, 0), d = V(0, 0, 0), h = V(0, 0, 0), bend = V(0, 0, 0);
   g.userData = {
-    upper,
-    pose() {
+    upper, head, hands: arms.map(a => a.hand),
+    pose() { // ombro -> cotovelo -> mão, com braços de comprimento fixo
       for (const a of arms) {
-        const sh = V(0, 0.48, a.s * 0.2), el = V(a.hand.x * 0.45 - 0.02, (0.48 + a.hand.y) / 2 - 0.08, a.s * 0.27);
-        bone(a.u, sh, el); bone(a.f, el, a.hand);
+        sh.set(0.005, 0.448, a.s * 0.186); h.copy(a.hand); d.subVectors(h, sh); let L = d.length(); if (L > 0.49) { d.multiplyScalar(0.49 / L); L = 0.49; h.copy(sh).add(d); }
+        bend.set(-0.25, -1, a.s * 0.75); bend.addScaledVector(d, -bend.dot(d) / (L * L)).normalize();
+        el.copy(sh).addScaledVector(d, 0.5).addScaledVector(bend, Math.sqrt(Math.max(0, 0.0625 - L * L / 4))); bone(a.u, sh, el); bone(a.f, el, h);
       }
     },
-    hands: arms.map(a => a.hand),
   };
   g.userData.pose();
   return g;
 }
 
+// junta numa só malha por material as peças do barco que não mexem (menos chamadas de desenho)
+function mergeStatic(group, keep) {
+  const by = new Map();
+  for (const m of [...group.children]) { if (!m.isMesh || keep.has(m) || m.material === M.mask) continue; let q = by.get(m.material); if (!q) by.set(m.material, q = [[], []]); q[m.castShadow ? 1 : 0].push(m); }
+  for (const list of [...by.values()].flat()) {
+    if (list.length < 2) continue;
+    const pos = [], nor = [], uv = [], idx = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(); let o = 0;
+    for (const m of list) {
+      m.updateMatrix(); nm.getNormalMatrix(m.matrix); const g = m.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv;
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrix); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); uv.push(U ? U.getX(i) : 0, U ? U.getY(i) : 0); }
+      if (g.index) for (const i of g.index.array) idx.push(i + o); else for (let i = 0; i < P.count; i++) idx.push(i + o);
+      o += P.count; group.remove(m);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    mesh(g, list[0].material, group, list[0].castShadow);
+  }
+}
+
 // ---------- barco completo ----------
 export function makeBoat(opts) {
   materials();
-  const o = { color: 0x5c101f, number: 'POR 50', label: '', ...opts };
+  const o = { color: 0x6e1a24, number: 'POR 50', label: '', ...opts };
   const root = new THREE.Group(), tilt = new THREE.Group(); root.add(tilt); root.rotation.order = 'YXZ';
-  hull(o, tilt); deck(tilt);
+  hull(o, tilt); deck(tilt, o.deck);
   // mastro, tabernáculo, cruzetas e aparelho fixo
   const taper = (a, b, r0, r1, m) => { const d = b.clone().sub(a), g = new THREE.CylinderGeometry(r1, r0, d.length(), 12).translate(0, d.length() / 2, 0); const c = mesh(g, m, tilt); c.position.copy(a); c.quaternion.setFromUnitVectors(UP, d.normalize()); return c; };
   taper(P(4.01, 0, 0.45), P(3.94, 0, 8.45), 0.058, 0.026, M.spruce);
@@ -350,8 +400,10 @@ export function makeBoat(opts) {
     f.position.copy(P(-0.36, 0, 0.73)); f.rotation.y = Math.PI / 2;
   }
   // tripulantes: leme, meio e proa
-  const looks = o.crew || [{ shirt: 0xc22019, vest: 0x20232a, skin: 0xb98263, cap: 0x222a33 }, { shirt: 0xf0efea, vest: 0x4d5663, skin: 0xc79173, cap: 0x5b5f45 }, { shirt: 0x17213a, vest: 0x59616e, skin: 0xb57c5d, cap: 0x101830 }];
-  const crew = looks.map(l => sailor(l, tilt));
+  const looks = o.crew || [{ shirt: 0xc3151c, vest: 0x1c1f26, skin: 0xb98263, bare: true, hair: 0x2b2320 }, { shirt: 0xeceae4, vest: 0x39424f, skin: 0xc79173, bare: true, hair: 0x8b8a86, shades: false }, { shirt: 0x17213a, vest: 0x59616e, skin: 0xb57c5d, cap: 0x101830 }];
+  const hands = [[[0.3, 0.16, -0.16], [0.36, 0.3, 0.1]], [[0.38, 0.22, -0.1], [0.34, 0.16, 0.13]], [[0.4, 0.24, -0.08], [0.3, 0.12, 0.17]]];
+  const crew = looks.map((l, i) => sailor({ hands: hands[i], ...l }, tilt, o.player ? 'hi' : 'lo'));
+  mergeStatic(tilt, new Set([...main.sides, ...jib.sides, ...Object.values(sheets), stick]));
   const crewX = [1.55, 2.35, 3.0], crewY = [1, 1, 1];
 
   const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
@@ -392,7 +444,10 @@ export function makeBoat(opts) {
         const lift = (1 - Math.abs(crewY[i])) * 0.12;
         c.position.copy(P(x, y, deckZ(x, Math.min(w, Math.abs(y))) + 0.04 + lift + (inboard < 1 ? -0.12 : 0)));
         c.rotation.y = crewY[i] >= 0 ? 0 : Math.PI;           // viradas para sotavento
-        c.userData.upper.rotation.z = hike * (i === 2 ? 0.75 : 0.62) - 0.08;
+        c.userData.upper.rotation.z = hike * (i === 2 ? 0.75 : 0.62) - 0.08 + Math.sin(t * 1.3 + i * 2) * 0.015;
+        c.userData.upper.rotation.y = Math.sin(t * 0.43 + i * 1.7) * 0.10 * (1 - hike * 0.5);
+        // olhos na proa e nas velas, cabeça direita mesmo com o corpo na prancha
+        const hd = c.userData.head.rotation, sg = crewY[i] >= 0 ? -1 : 1; hd.order = 'YZX'; hd.y = sg * (0.55 + 0.35 * Math.sin(t * 0.31 + i * 2.1)); hd.z = -c.userData.upper.rotation.z * 0.8 * Math.cos(hd.y) + 0.05; hd.x = -c.userData.upper.rotation.z * 0.8 * Math.sin(hd.y);
       });
       // cana e extensão até à mão do timoneiro
       const th = rudder.rotation.y;

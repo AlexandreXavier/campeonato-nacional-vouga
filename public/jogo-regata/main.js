@@ -2,7 +2,10 @@
 import * as THREE from 'three';
 import { Race, D, KN, wrap, clamp, depth, fwd, LINE, MARK_W, MARK_L, BANKS, SHORE_W, SHORE_E, PLAYER } from './sim.js';
 import { makeBoat } from './boat.js';
-import { makeWorld, makeWakes, waveH, SUN } from './world.js';
+import { makeWorld } from './world.js';
+import { makeOcean, loadOceanTextures, skyEnvironment, waveH, SUN } from './ocean.js';
+import { makePost } from './post.js';
+import { makeTV } from './tv.js';
 import { makeAudio } from './audio.js';
 
 const $ = id => document.getElementById(id);
@@ -10,38 +13,34 @@ const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, p
 let pixelRatio = Math.min(devicePixelRatio, 1.75);
 renderer.setPixelRatio(pixelRatio);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 6000);
-scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x54706a, 0.7));
-{ // ambiente para os reflexos do verniz e dos metais
-  const env = new THREE.Scene(), g = new THREE.SphereGeometry(10, 32, 16), c = [], col = new THREE.Color();
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 10; h > 0 ? col.setHex(0xdbe8f2).lerp(new THREE.Color(0x4f86c6), Math.min(1, h * 1.6)) : col.setHex(0x1f4a5a).lerp(new THREE.Color(0xa9c2d0), Math.max(0, 1 + h * 6)); c.push(col.r, col.g, col.b); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-  env.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, 0.02).texture; pm.dispose();
-}
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
+const opts = Object.assign({ rivals: 5, wind: 12, tide: 0.5, laps: 1, level: 1, sound: 1, countdown: 30, tv: 1, gfx: matchMedia('(pointer:coarse)').matches ? 0 : 1 }, JSON.parse(store.get('vouga-opts') || '{}'));
+const HI = !!opts.gfx && renderer.capabilities.isWebGL2;
+const tex = await loadOceanTextures(renderer);
+scene.environment = skyEnvironment(renderer, tex.sky);
 const sun = new THREE.DirectionalLight(0xfff0d6, 2.6);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+sun.castShadow = true; sun.shadow.mapSize.set(HI ? 2048 : 1024, HI ? 2048 : 1024);
 Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 90 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
 const world = makeWorld(scene);
-const wakes = makeWakes(scene, 9);
+const ocean = makeOcean(renderer, scene, tex, HI);
+const post = HI ? makePost(renderer) : null;
+const tv = makeTV($('tv'), ocean);
 const audio = makeAudio();
 
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } } };
-const opts = Object.assign({ rivals: 5, wind: 12, tide: 0.5, laps: 1, level: 1, sound: 1, countdown: 30 }, JSON.parse(store.get('vouga-opts') || '{}'));
 
 // ---------- barcos ----------
-const playerView = makeBoat({ player: true, label: PLAYER.name, number: PLAYER.sail.replace('-', ' ') });
+const playerView = makeBoat({ player: true, deck: '#efdfc0', label: PLAYER.name, number: PLAYER.sail.replace('-', ' ') });
 scene.add(playerView.group);
 const rivalViews = new Map();                 // um modelo por barco, criado quando entra numa regata
 const shirts = [0x1f4f8a, 0xf0efea, 0xb8232a, 0x20262e, 0x2e6b46, 0xd8d2c0];
 function rivalView({ id: i, name, sail, color, year }) {
   if (!rivalViews.has(sail)) {
-    const look = k => ({ shirt: shirts[(i + k * 2) % shirts.length], vest: [0x2b2f36, 0xa8232a, 0x46505c][(i + k) % 3], skin: [0xb98263, 0xc99272, 0xa87356][(i + k) % 3], cap: shirts[(i * 2 + k + 3) % shirts.length] });
+    const look = k => ({ shirt: shirts[(i + k * 2) % shirts.length], vest: [0x2b2f36, 0xa8232a, 0x46505c][(i + k) % 3], skin: [0xb98263, 0xc99272, 0xa87356][(i + k) % 3], cap: shirts[(i * 2 + k + 3) % shirts.length], bare: (i + k * 2) % 5 < 2, hair: [0x2a211b, 0x4a3524, 0x8b8a86, 0x17130f][(i * 3 + k) % 4], shades: (i + k) % 3 !== 0, shorts: [0x1a2130, 0x23262b, 0x39424f][(i + k) % 3] });
     const light = new THREE.Color(color).getHSL({}).l > 0.6;
     rivalViews.set(sail, makeBoat({ color, wood: year < 1970, label: name, gold: light ? '#27406e' : '#ecd9a0', number: sail, crew: [look(0), look(1), look(2)] }));
     scene.add(rivalViews.get(sail).group);
@@ -51,19 +50,19 @@ function rivalView({ id: i, name, sail, color, year }) {
 
 // ---------- estado ----------
 let race, views = [], mode = 'menu', time = 0, camMode = 0, lockShown = false, banner = 0, resultTimer = 0;
-const CAMS = ['Seguimento', 'Regata', 'A bordo', 'Lateral', 'Tática'];
+const CAMS = ['Seguimento', 'Helicóptero', 'A bordo', 'Lateral', 'Tática'];
 const orbit = { yaw: 0, pitch: 0, zoom: 1 };
 const camPos = new THREE.Vector3(20, 8, 40), camAim = new THREE.Vector3(0, 2, 0);
-let camPsi = -90 * D;
+let camPsi = -90 * D, heliYaw = -18 * D;
 
 function newRace(demo = false) {
-  race = new Race({ ...opts, countdown: demo ? 0.01 : opts.countdown, seed: demo ? 77 : (Math.random() * 1e6) | 0 });
+  race = new Race({ ...opts, countdown: demo ? 0.01 : opts.countdown, seed: demo ? 77 : window.__seed ?? ((Math.random() * 1e6) | 0) });
   if (demo) { race.player.auto = true; race.player.lane = 6; race.player.goT = 4; }
   rivalViews.forEach(v => (v.group.visible = false));
   views = race.boats.map((b, i) => (i === 0 ? playerView : rivalView(b)));
   views.forEach(v => (v.group.visible = true));
   world.marks.L.visible = opts.laps > 1;
-  wakes.reset(); resultTimer = 0;
+  ocean.reset(); resultTimer = 0;
   $('log').textContent = '';
 }
 
@@ -78,7 +77,7 @@ function act(name) {
   if (name === 'auto') { b.autoTrim = !b.autoTrim; say(b.autoTrim ? 'Afinação automática das velas' : 'Afinação manual: caça com W, folga com S'); }
 }
 const nextCam = () => { camMode = (camMode + 1) % CAMS.length; orbit.yaw = orbit.pitch = 0; say('Câmara: ' + CAMS[camMode]); };
-function setPause(p) { document.activeElement?.blur(); if (mode === 'race' && p) { mode = 'pause'; show('pause'); } else if (mode === 'pause' && !p) { mode = 'race'; show(null); } }
+function setPause(p) { document.activeElement?.blur(); if (mode === 'race' && p) { mode = 'pause'; tv.clear(); show('pause'); } else if (mode === 'pause' && !p) { mode = 'race'; show(null); } }
 addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code) && mode === 'race') e.preventDefault();
@@ -89,6 +88,8 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyP') act('board');
   if (e.code === 'KeyT') act('auto');
   if (e.code === 'KeyC') nextCam();
+  if (e.code === 'KeyF') showFps = !showFps;
+  if (e.code === 'KeyG') { setTV(!opts.tv); say(opts.tv ? 'Grafismo TV ligado' : 'Grafismo TV desligado'); }
   if (e.code === 'KeyM') { setSound(!opts.sound); say(opts.sound ? 'Som ligado' : 'Som desligado'); }
   if (e.code === 'Escape') setPause(mode === 'race');
 });
@@ -124,6 +125,10 @@ function setSound(on) {
   for (const b of document.querySelectorAll('.snd')) b.textContent = on ? 'Com som' : 'Sem som';
   for (const b of $('o-sound').children) b.setAttribute('aria-pressed', String(+b.value === opts.sound));
 }
+function setTV(on) { opts.tv = on ? 1 : 0; store.set('vouga-opts', JSON.stringify(opts)); for (const b of $('o-tv').children) b.setAttribute('aria-pressed', String(+b.value === opts.tv)); }
+$('o-tv').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTV(+b.value === 1); }); setTV(!!opts.tv);
+for (const b of $('o-gfx').children) b.setAttribute('aria-pressed', String(+b.value === +HI));
+$('o-gfx').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || +b.value === +HI) return; opts.gfx = +b.value; store.set('vouga-opts', JSON.stringify(opts)); b.textContent = 'A mudar…'; location.reload(); });
 $('o-sound').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSound(+b.value === 1); });
 $('p-sound').addEventListener('click', () => setSound(!opts.sound));
 setSound(!!opts.sound);
@@ -255,7 +260,11 @@ function updateCamera(dt) {
   const narrow = camera.aspect < 1 ? 1.45 : 1;
   if (mode === 'menu') { const a = time * 0.07 + 2.2; around(b.psi + a, 15 * narrow, 3.6); aim.set(boat.x, 2.9, boat.z); snap = 2; }
   else if (camMode === 0) { const yaw = camPsi + orbit.yaw + b.tack * 0.3; around(yaw, 14.5 * orbit.zoom * narrow, 4.6 * orbit.zoom + orbit.pitch * 12); aim.set(boat.x + Math.sin(camPsi) * 4, 2.6, boat.z - Math.cos(camPsi) * 4); }
-  else if (camMode === 1) { const yaw = race.wind.base + orbit.yaw; around(yaw, 34 * orbit.zoom, 20 * orbit.zoom + orbit.pitch * 25); aim.set(boat.x + Math.sin(yaw) * 9, 0, boat.z - Math.cos(yaw) * 9); }
+  else if (camMode === 1) { // helicóptero: por trás da frota, de cima, com o horizonte à vista
+    const down = race.player.started && race.course[b.leg] !== 'W', to = race.wind.base + (down ? Math.PI : 0); heliYaw += wrap(to - heliYaw) * Math.min(1, dt * 0.7);
+    const yaw = heliYaw + orbit.yaw + Math.sin(time * 0.13) * 0.05, z = orbit.zoom * narrow; around(yaw, 38 * z, (13.5 + Math.sin(time * 0.21) * 0.5) * z + orbit.pitch * 25);
+    aim.set(boat.x + Math.sin(yaw) * 22, 1.2, boat.z - Math.cos(yaw) * 22); fov = 42; snap = 2.4;
+  }
   else if (camMode === 2) {
     const q = v.group, side = v.side();
     q.updateMatrixWorld(true);
@@ -286,25 +295,22 @@ function step(dt) {
   const ev = race.events.splice(0); if (mode === 'race') ev.forEach(handle);
 }
 function sync(dt) {
-  const u = world.water.u;
-  u.uTime.value = time; u.uKn.value = race.wind.speed;
-  u.uWind.value.set(-Math.sin(race.wind.dir), Math.cos(race.wind.dir));
+  const u = ocean.u;
+  ocean.setSea(race.wind.tws);
+  u.uWind.value.set(-Math.sin(race.wind.base), Math.cos(race.wind.base));
   race.wind.puffs.forEach((p, i) => u.uPuffs.value[i].set(p.x, p.z, p.r, p.k));
-  for (let i = 0; i < 9; i++) {
-    const b = race.boats[i];
-    if (!b) { u.uBoats.value[i].set(1e5, 1e5, 0, 1); continue; }
-    u.uBoats.value[i].set(b.x, b.z, Math.sin(b.psi), -Math.cos(b.psi));
-    u.uCols.value[i].setHex(b.player ? 0x5c101f : b.color);
+  race.boats.forEach((b, i) => {
     const g = views[i].group, f = fwd(b.psi);
     const h0 = waveH(b.x, b.z, time), h1 = waveH(b.x + f.x * 2.5, b.z + f.z * 2.5, time), h2 = waveH(b.x - f.x * 2.5, b.z - f.z * 2.5, time);
     g.position.set(b.x, h0 * 0.8, b.z);
     g.rotation.set(Math.atan2(h2 - h1, 5) * 0.8, Math.PI - b.psi, 0);
     views[i].update(b, time, dt);
-  }
+  });
   for (const k of ['W', 'L', 'pin', 'cr']) { const m = world.marks[k]; m.position.y = waveH(m.position.x, m.position.z, time) * 0.8; }
-  wakes.update(race.boats, dt, time);
+  ocean.update(race.boats, dt, time);
   updateCamera(dt);
   const b = race.player;
+  if (opts.tv && mode === 'race') { camera.updateMatrixWorld(); tv.draw(race, views, camera, camMode, dt); } else tv.clear();
   sun.target.position.set(b.x, 0, b.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 40);
   if (mode !== 'menu') hud(dt);
   if (banner > 0) { banner -= dt; if (banner <= 0) $('msg').classList.remove('on'); }
@@ -312,11 +318,19 @@ function sync(dt) {
 }
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); tv.resize(w, h); ocean.spray.uH.value = h * pixelRatio * 0.5;
 }
 addEventListener('resize', resize);
 
-let last = performance.now(), acc = 0, frames = 0, slow = 0, lastBeep = 0;
+const focus = new THREE.Vector3(); let draws = 0;
+function draw() {
+  // a textura fina das esteiras segue a zona para onde a câmara olha
+  focus.set(race.player.x, 0, race.player.z).lerp(camAim, 0.3);
+  ocean.prepass(camera, focus); draws = renderer.info.render.calls;
+  if (post) post.render(scene, camera); else renderer.render(scene, camera);
+}
+let last = performance.now(), acc = 0, frames = 0, slow = 0, lastBeep = 0, fps = 0, showFps = false;
+const canvasSize = () => `${$('view').width} x ${$('view').height}`;
 function frame(now) {
   if (window.__stop) return;
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -328,10 +342,14 @@ function frame(now) {
     if (mode === 'menu' && race.finished >= race.boats.length) newRace(true);
     sync(dt);
   }
-  renderer.render(scene, camera);
+  draw();
   // baixa a resolução se a máquina não aguentar
-  frames++; if (dt > 0.034) slow++;
-  if (frames >= 90) { if (slow > 45 && pixelRatio > 0.8) { pixelRatio *= 0.8; renderer.setPixelRatio(pixelRatio); resize(); } frames = slow = 0; }
+  frames++; slow += dt;
+  if (frames >= 75) {
+    fps = frames / slow; frames = slow = 0;
+    if (fps < 42 && document.visibilityState === 'visible') { if (pixelRatio > 0.75) { pixelRatio = Math.max(0.7, pixelRatio * 0.85); renderer.setPixelRatio(pixelRatio); resize(); } else if (fps < 30) ocean.simplify(); }
+    if (showFps) say(`${fps.toFixed(0)} imagens/s · ${canvasSize()}`, 3);
+  }
   requestAnimationFrame(frame);
 }
 
@@ -341,4 +359,5 @@ camPos.set(race.player.x + 12, 5, race.player.z + 12);
 show('menu');
 $('go').disabled = false; $('go').textContent = 'Largar';
 requestAnimationFrame(frame);
-window.__game = { start, step, sync, render: () => renderer.render(scene, camera), get race() { return race; }, setCam: i => { camMode = i; }, tick(n, d = 1 / 30) { for (let i = 0; i < n; i++) { time += d; step(d); sync(d); } } };
+window.__game = { start, step, sync, render: draw, scene, renderer, info: () => ({ fps, size: canvasSize(), calls: draws, tris: renderer.info.render.triangles }),
+  shotFrom(c, a, f, k = 0) { const g = views[k].group; g.updateMatrixWorld(true); camera.position.copy(g.localToWorld(new THREE.Vector3(...c))); camera.up.set(0, 1, 0); camera.lookAt(g.localToWorld(new THREE.Vector3(...a))); camera.fov = f; camera.updateProjectionMatrix(); }, get race() { return race; }, setCam: i => { camMode = i; }, tick(n, d = 1 / 30) { for (let i = 0; i < n; i++) { time += d; step(d); sync(d); } } };
