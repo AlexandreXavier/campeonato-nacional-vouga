@@ -53,6 +53,7 @@ const NAV: NavItem[] = [
       { label: { pt: 'Parceiros', en: 'Partners' }, to: '/parceiros' },
     ],
   },
+  { key: 'nav_game', to: '/jogo' },
   { key: 'nav_contact', to: '/contacto' },
 ];
 
@@ -93,7 +94,7 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open || pathname === '/condicoes' ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
+        scrolled || open || pathname === '/condicoes' || pathname === '/jogo' ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 lg:px-8">

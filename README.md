@@ -88,6 +88,7 @@ Copie o ficheiro para `public/docs/` e preencha o `url` correspondente em `offic
 | `/sede`, `/logistica`, `/alojamento` | Visitar |
 | `/noticias`, `/noticias/:slug`, `/galeria` | Notícias e galeria (368 fotografias do Nacional 2026) |
 | `/parceiros`, `/patrocinio`, `/contacto` | Parceiros, patrocínio e contacto |
+| `/jogo` | Jogo de regata do Vouga na Ria de Aveiro (página estática em `public/jogo-regata/`, carrega o three.js de cdn.jsdelivr.net) |
 
 Não há backend: os botões de contacto, patrocínio e inscrição abrem um email para `classevouga.dir@gmail.com`.
 
