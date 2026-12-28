@@ -236,9 +236,10 @@ function drawMap() {
     const k = b.player ? 1.5 : 1; map.beginPath(); map.moveTo(0, -8 * k); map.lineTo(4 * k, 5 * k); map.lineTo(-4 * k, 5 * k); map.closePath(); map.fill(); map.stroke(); map.restore();
   }
   const arrow = (x, y, ang, len, col) => { map.save(); map.translate(x, y); map.rotate(ang); map.strokeStyle = map.fillStyle = col; map.lineWidth = 3; map.beginPath(); map.moveTo(0, -len / 2); map.lineTo(0, len / 2 - 6); map.stroke(); map.beginPath(); map.moveTo(0, len / 2); map.lineTo(-6, len / 2 - 9); map.lineTo(6, len / 2 - 9); map.fill(); map.restore(); };
-  map.font = '500 15px "Oswald", sans-serif'; map.textAlign = 'center'; map.fillStyle = '#fff';
-  arrow(30, 34, race.wind.dir, 34, '#fff'); map.fillText('vento', 30, 66);
-  if (race.current) { arrow(w - 30, 34, race.current > 0 ? Math.PI : 0, 30, '#8cc4ee'); map.fillStyle = '#8cc4ee'; map.fillText(race.current > 0 ? 'vazante' : 'enchente', w - 32, 66); }
+  const f = Math.max(15, 10.5 * w / (c.clientWidth || w));             // nunca menos de 10,5 px no ecrã
+  map.font = `500 ${f}px "Oswald", sans-serif`; map.fillStyle = '#fff';
+  arrow(30, 34, race.wind.dir, 34, '#fff'); map.textAlign = 'left'; map.fillText('vento', 10, 54 + f); map.textAlign = 'right';
+  if (race.current) { arrow(w - 30, 34, race.current > 0 ? Math.PI : 0, 30, '#8cc4ee'); map.fillStyle = '#8cc4ee'; map.fillText(race.current > 0 ? 'vazante' : 'enchente', w - 10, 54 + f); }
 }
 const dial = $('dial').getContext('2d');
 function drawDial(b) {

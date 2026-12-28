@@ -18,7 +18,7 @@ export function makeTV(canvas, ocean) {
     clear() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); ocean.u.uLad.value[0].w = ocean.u.uLad.value[1].w = 0; ready = false; alpha = 0; },
     draw(race, views, cam, camMode, dt) {
       g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, W, H);
-      const me = race.player, him = rival(race), small = W < 760, k = small ? 0.78 : Math.min(1.15, Math.max(0.85, H / 800));
+      let bar = null; const me = race.player, him = rival(race), small = W < 760, k = small ? 0.78 : Math.min(1.15, Math.max(0.85, H / 800));
       // --- linhas de vantagem: perpendiculares à direção da próxima baliza, para baterem certo com a classificação ---
       const leg = race.course[me.leg], mk = leg === 'W' ? MARK_W : leg === 'L' ? MARK_L : { x: 0, z: 0 }, near = him && me.leg === him.leg ? him : me;
       const mx = mk.x - (me.x + near.x) / 2, mz = mk.z - (me.z + near.z) / 2, togo = Math.hypot(mx, mz), want = Math.atan2(mx, -mz);
@@ -36,7 +36,9 @@ export function makeTV(canvas, ocean) {
         if (A && B && Math.hypot(A[0] - B[0], A[1] - B[1]) < 900) {
           g.globalAlpha = alpha; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(...A); g.lineTo(...B); for (const [x, y] of [A, B]) { g.moveTo(x - 7, y); g.lineTo(x + 7, y); } g.stroke();
           const t1 = `${lead.name.toUpperCase()} LIDERA `, t2 = `${Math.abs(gap).toFixed(0)} m `, t3 = `${secs.toFixed(1)} s`; g.font = F(15 * k); const w = g.measureText(t1 + t2 + t3).width + 18;
-          const T = A[1] < B[1] ? A : B; let x = Math.min(W - w - (small ? 8 : 235), Math.max(small ? 8 : 185, T[0] + 12)), y = Math.min(H - (small ? 330 : 235), Math.max(small ? 240 : 125, T[1] - 32 * k)); g.fillStyle = 'rgba(2,12,34,.78)'; g.fillRect(x, y, w, 25 * k); g.textBaseline = 'middle'; g.textAlign = 'left'; let q = x + 9; const my = y + 13.5 * k;
+          const T = A[1] < B[1] ? A : B; let x = Math.min(W - w - (small ? 8 : 235), Math.max(small ? 8 : 185, T[0] + 12)), y = Math.min(H - (small ? 330 : 235), Math.max(small ? 240 : 125, T[1] - 32 * k)); if (W < H && small) { x = (W - w) / 2; y = 212; } else if (H < 500) { x = (W - w) / 2; y = 58; }   // telemóvel: sítio fixo, longe da tripulação
+          bar = [x, y, w, 25 * k];
+          g.fillStyle = 'rgba(2,12,34,.78)'; g.fillRect(x, y, w, 25 * k); g.textBaseline = 'middle'; g.textAlign = 'left'; let q = x + 9; const my = y + 13.5 * k;
           for (const [t, c] of [[t1, '#e8eef2'], [t2, '#fff'], [t3, '#ffd34d']]) { g.fillStyle = c; g.fillText(t, q, my); q += g.measureText(t).width; } g.globalAlpha = 1;
         }
       }
@@ -47,9 +49,10 @@ export function makeTV(canvas, ocean) {
         const vw = views[i]; b2.set(0, 8.75, 0.79); vw.tilt.localToWorld(b2); const p = project(cam, b2.x, b2.y, b2.z); if (!p || p[0] < -60 || p[0] > W + 60 || p[1] < -30 || p[1] > H) continue;
         const col = b.player ? ME : b === him ? HIM : '#8cc4ee', big = (b.player || b === him || full < 2) && d < 110 && !(small && !(b.player || b === him));
         const s = k * Math.max(0.8, Math.min(1, 46 / d + 0.45)), name = b.name.toUpperCase(); g.font = F(12 * s, 500); const nw = g.measureText(name).width; g.font = F(15 * s); const sw = g.measureText(b.sail || 'POR 108').width;
-        const w = big ? Math.max(104 * s, nw + 18 * s, sw + 46 * s) : nw + 16 * s, h = (big ? 62 : 20) * s, x = Math.min(W - w - 4, Math.max(4, p[0] - w / 2)), y = p[1] - h - 14 * s;
+        const w = big ? Math.max(104 * s, nw + 18 * s, sw + 46 * s) : nw + 16 * s, h = (big ? 62 : 20) * s, x = Math.min(W - w - 4, Math.max(4, p[0] - w / 2)); let y = Math.max(4, p[1] - h - 14 * s);   // mastro acima do ecrã: a etiqueta fica inteira
+        if (bar && x < bar[0] + bar[2] + 4 && x + w + 4 > bar[0] && y < bar[1] + bar[3] + 4 && y + h + 4 > bar[1]) y = bar[1] + bar[3] + 5;   // desvia-se da faixa
         if (taken.some(t => x < t[0] + t[2] + 4 && x + w + 4 > t[0] && y < t[1] + t[3] + 4 && y + h + 4 > t[1])) continue; taken.push([x, y, w, h]); if (big) full++;
-        g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(p[0], y + h); g.lineTo(p[0], p[1]); g.stroke(); g.fillStyle = 'rgba(2,12,34,.80)'; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x, y + h - 2.5, w, 2.5);
+        g.strokeStyle = col; g.lineWidth = 2; if (p[1] > y + h) { g.beginPath(); g.moveTo(p[0], y + h); g.lineTo(p[0], p[1]); g.stroke(); } g.fillStyle = 'rgba(2,12,34,.80)'; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x, y + h - 2.5, w, 2.5);
         g.textBaseline = 'middle'; g.textAlign = 'left';
         if (big) { flag(x + 8 * s, y + 7 * s, 21 * s, 14 * s); g.fillStyle = '#fff'; g.font = F(15 * s); g.fillText(b.sail || 'POR 108', x + 35 * s, y + 15 * s); g.fillStyle = '#b9cbd6'; g.font = F(11.5 * s, 500); g.fillText(name, x + 8 * s, y + 29 * s); g.fillStyle = '#fff'; g.font = F(23 * s); const t = (b.speed / KN).toFixed(1); g.fillText(t, x + 8 * s, y + 47 * s); const tw = g.measureText(t).width; g.font = F(12 * s, 500); g.fillText('nós', x + 12 * s + tw, y + 50 * s); }
         else { g.fillStyle = '#fff'; g.font = F(12 * s, 500); g.fillText(name, x + 8 * s, y + h / 2); }
