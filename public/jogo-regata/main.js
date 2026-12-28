@@ -97,7 +97,7 @@ function act(name) {
   if (name === 'auto') { b.autoTrim = !b.autoTrim; say(b.autoTrim ? 'Afinação automática das velas' : 'Afinação manual: caça com W, folga com S'); }
 }
 const nextCam = () => { camMode = (camMode + 1) % CAMS.length; orbit.yaw = orbit.pitch = 0; say('Câmara: ' + CAMS[camMode]); };
-function setPause(p) { document.activeElement?.blur(); if (mode === 'race' && p) { mode = 'pause'; tv.clear(); show('pause'); } else if (mode === 'pause' && !p) { mode = 'race'; show(null); } }
+function setPause(p) { document.activeElement?.blur(); if (mode === 'race' && p) { mode = 'pause'; tv.clear(); audio.pause(true); show('pause'); } else if (mode === 'pause' && !p) { mode = 'race'; audio.pause(false); show(null); } }
 addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
   if (['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.code) && mode === 'race') e.preventDefault();
@@ -174,7 +174,7 @@ $('go').addEventListener('click', start);
 $('again').addEventListener('click', start);
 $('restart').addEventListener('click', start);
 $('resume').addEventListener('click', () => setPause(false));
-for (const id of ['quit', 'tomenu']) $(id).addEventListener('click', () => { mode = 'menu'; newRace(true); show('menu'); });
+for (const id of ['quit', 'tomenu']) $(id).addEventListener('click', () => { mode = 'menu'; audio.pause(false); newRace(true); show('menu'); });
 
 // ---------- mensagens ----------
 function say(text, secs = 3.5) { $('msg').textContent = text; banner = secs; $('msg').classList.add('on'); }
@@ -347,7 +347,7 @@ function sync(dt) {
   sun.target.position.set(b.x, 0, b.z); sun.position.copy(sun.target.position).addScaledVector(SUN, 40);
   if (mode !== 'menu') hud(dt);
   if (banner > 0) { banner -= dt; if (banner <= 0) $('msg').classList.remove('on'); }
-  audio.update(mode === 'race' ? b.aws : 6, mode === 'race' ? b.speed : 0, b.luff && !b.hold && mode === 'race');
+  audio.update(b.speed / KN, u.uSea.value, ocean.slam);
 }
 function zone() { tv.avoid($('hud').hidden ? [] : ['top', 'board-panel', 'map', 'tools', 'dial', 'steer-l', 'steer-r', 'acts', 'stats'].map(id => { const r = $(id).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })); }   // etiquetas nunca por baixo dos botões
 function resize() {
@@ -387,5 +387,5 @@ resize(); newRace(true);
 camPos.set(race.player.x + 12, 5, race.player.z + 12);
 show('menu');
 requestAnimationFrame(frame);
-window.__game = { start, step, sync, render: draw, scene, renderer, setLevel: l => { gov.limits(l, l, l); }, fix(l, r) { held = true; gov.limits(l, l, l); pixelRatio = r; renderer.setPixelRatio(r); resize(); }, info: () => ({ fps: meter.fps, level, ratio: pixelRatio, size: canvasSize(), calls: draws, tris: renderer.info.render.triangles }),
+window.__game = { start, audio, step, sync, render: draw, scene, renderer, setLevel: l => { gov.limits(l, l, l); }, fix(l, r) { held = true; gov.limits(l, l, l); pixelRatio = r; renderer.setPixelRatio(r); resize(); }, info: () => ({ fps: meter.fps, level, ratio: pixelRatio, size: canvasSize(), calls: draws, tris: renderer.info.render.triangles }),
   shotFrom(c, a, f, k = 0) { const g = views[k].group; g.updateMatrixWorld(true); camera.position.copy(g.localToWorld(new THREE.Vector3(...c))); camera.up.set(0, 1, 0); camera.lookAt(g.localToWorld(new THREE.Vector3(...a))); camera.fov = f; camera.updateProjectionMatrix(); }, get race() { return race; }, setCam: i => { camMode = i; }, tick(n, d = 1 / 30) { for (let i = 0; i < n; i++) { time += d; step(d); sync(d); } } };

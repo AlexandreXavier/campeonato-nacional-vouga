@@ -336,7 +336,7 @@ setLevel(l) {
       lite = !l; baked = false; tick = 0; u.uC0.value.z = l ? 60 : 45; dome.material = l ? domeMat : domeLite;
       mirror = l > 2; if (!mirror) { u.uReflOn.value = 0; refl.dispose(); } this.spray.limit(l > 1 ? 1600 : l ? 600 : 300);
     },
-    mesh, u, spray: makeSpray(scene, 1600),
+    slam: 0, mesh, u, spray: makeSpray(scene, 1600),
     reset() { tick = 0; ribbons.forEach(r => { r.pts.length = 0; r.acc = 0; }); this.spray.reset(); },
     setSea(kn) { sea = seaFor(kn); u.uSea.value = sea; u.uKn.value = kn; },
     // estado das esteiras (por passo de imagem)
@@ -360,7 +360,7 @@ setLevel(l) {
         // a proa bate quando a onda sobe mais depressa do que o barco
         const bx = b.x + fx * 2.6, bz = b.z + fz * 2.6, rise = (waveH(bx, bz, time + .05) - waveH(bx, bz, time - .05)) * 10 / Math.max(.4, sea), slam = Math.max(0, Math.min(1.6, rise * 2.2)) * Math.min(1, v / 2.4);
         hm.material.uniforms.uB.value.set(b.x, b.z, fx, fz); hm.material.uniforms.uS.value.set(v, -b.tack, b.heel, slam);
-        this.spray.emit(b, fx, fz, slam, dt, time);
+        if (!i) this.slam = slam; this.spray.emit(b, fx, fz, slam, dt, time);
       }
       this.spray.step(dt, time);
     },
