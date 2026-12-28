@@ -380,14 +380,14 @@ function draw() {
 let last = performance.now(), held = false, acc = 0, lastBeep = 0, drawn = false;
 function frame(now) {
   if (window.__stop) return;
-  const real = (now - last) / 1000, dt = Math.min(0.1, real); last = now;
+  const real = (now - last) / 1000, dt = Math.min(0.25, real); last = now;   // até 4 imagens/s a regata anda em tempo real
   if (mode !== 'pause') {
     time += dt; acc += dt;
     while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; }
     if (mode === 'race' && race.t < 0 && race.t > -5.2) { const s = Math.ceil(-race.t); if (s !== lastBeep && s <= 5) { lastBeep = s; audio.beep(); } }
     if (resultTimer > 0 && mode === 'race') { resultTimer -= dt; if (resultTimer <= 0) results(); }
     if (mode === 'menu' && race.finished >= race.boats.length) newRace(true);
-    sync(dt);
+    sync(Math.min(0.1, dt));
   }
   draw();
   if (!drawn) { drawn = true; $('go').disabled = false; $('go').textContent = 'Largar'; }

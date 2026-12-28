@@ -11,13 +11,13 @@ const SLOW = 40, POOR = 30, FAST = 56;
 // level: nível inicial; min e max: limites; dpr: densidade do ecrã; apply(level, ratio): aplica a escolha
 export function makeGovernor({ level, min = 0, max = 3, ratio, dpr = 1, apply }) {
   const cap = l => Math.min(dpr, LEVELS[l].cap), floor = l => Math.min(LEVELS[l].floor, dpr * 0.8);
-  let L = Math.max(min, Math.min(max, level)), k, before = null, trial = null, locked = 0, good = 0, bad = 0;
+  let L = Math.max(min, Math.min(max, level)), k, before = null, trial = null, first = null, locked = 0, good = 0, bad = 0;
   const ceil = [9, 9, 9, 9], shut = [false, false, false, false];       // o que já se tentou subir e não deu
   const top = l => Math.min(cap(l), ceil[l]), set = (l, r) => { L = l; k = Math.max(floor(l), Math.min(cap(l), r)); good = bad = 0; apply(L, k); };
   set(L, ratio ?? cap(L));
   return {
     get level() { return L; }, get ratio() { return k; },
-    limits(a, b, l) { min = a; max = b; before = trial = null; locked = 0; shut.fill(false); ceil.fill(9); set(Math.max(a, Math.min(b, l ?? L)), cap(Math.max(a, Math.min(b, l ?? L)))); },
+    limits(a, b, l) { min = a; max = b; before = trial = first = null; locked = 0; shut.fill(false); ceil.fill(9); set(Math.max(a, Math.min(b, l ?? L)), cap(Math.max(a, Math.min(b, l ?? L)))); },
     // fps: média de uma janela estável; calm: menu, onde se pode experimentar subir
     sample(fps, calm) {
       const poor = locked || POOR;
@@ -33,9 +33,15 @@ export function makeGovernor({ level, min = 0, max = 3, ratio, dpr = 1, apply })
             set(L - 1, cap(L - 1)); return;
           }
           if (b.fps > 28 && b.fps < 32) { locked = 26; set(b.level, b.ratio); return; }     // nada ajuda: aparelho limitado a 30 imagens/s (poupança de bateria)
-          set(b.level, b.ratio); locked = 1; return;
+          // no nível mínimo, uma medição não chega para desistir: desce até ao fim e só depois compara com o ponto de partida
+          first ??= b;
+          if (k > floor(L) + 0.01) { before = { fps, level: L, ratio: k }; set(L, k * 0.72); return; }
+          const f = first; first = null; locked = Math.max(1, Math.max(fps, f.fps) * 0.75);     // volta a ajustar se piorar muito
+          if (fps < f.fps * 1.1 && fps > 24) set(f.level, f.ratio);         // muito lento: fica na mais leve, as medições variam demais para confiar
+          return;
         }
       }
+      first = null;
       if (fps < (locked || SLOW)) {
         good = 0; if (++bad < 2 && fps > poor * 0.8) return;               // uma janela má pode ser um soluço
         if (k > floor(L) + 0.01) { before = { fps, level: L, ratio: k }; set(L, k * Math.max(0.72, Math.min(0.9, Math.sqrt(fps / 50)))); }
