@@ -18,7 +18,7 @@ export const seaFor = kn => Math.max(0.35, Math.min(1.6, Math.pow(kn / 12, 1.15)
 export function waveH(x, z, t) { let h = 0; for (const w of LONG) h += w.a * Math.sin(w.kx * x + w.kz * z - w.w * t + w.p); return h * sea; }
 
 const LONG_GLSL = `
-const int NL=${LONG.length};
+const int NL=${LONG.length}; const vec2 WDIR=vec2(${f1(+WD[0].toFixed(5))},${f1(+WD[1].toFixed(5))});
 const vec4 LW[NL]=vec4[NL](${LONG.map(w => `vec4(${f1(+w.kx.toFixed(5))},${f1(+w.kz.toFixed(5))},${f1(+w.a.toFixed(5))},${f1(+w.p.toFixed(4))})`).join(',')});
 const float LK[NL]=float[NL](${LONG.map(w => f1(+w.k.toFixed(5))).join(',')});
 float longPh(int i, vec2 p, float t){ return dot(LW[i].xy,p)-sqrt(9.81*LK[i])*t+LW[i].w; }`;
@@ -210,7 +210,13 @@ export function makeOcean(renderer, scene, tex) {
         for(int i=A0;i<A1;i++){ float L=6.2832/LK[i], f=1.-smoothstep(.12*L,.45*L,fp), a=LW[i].z*uSea; s+=LW[i].xy*a*cos(longPh(i,p,uTime))*f; var+=.5*a*a*LK[i]*LK[i]*(1.-f*f); }
         float mac=texture2D(uFoam,p*.0061+.2).b, ripple=clamp((.62+.55*(uKn-12.)/12.)*(1.+puff*2.1)*(.62+.76*mac),.22,1.7), mid=uSea*(.72+.5*mac)*(1.+puff*.7);
         ripple*=1.-.72*clamp(wk.g,0.,1.); mid*=1.-.4*clamp(wk.g,0.,1.);
+        
+        #ifdef LITE
+        vec4 A=texture2D(uA,(p-WDIR*1.55*uTime)/${f1(LA)}), B=texture2D(uB,(p-WDIR*.72*uTime)/${f1(LB)}+.31);   // quadrados feitos uma só vez, a deslizar com o vento
+        #else
         vec4 A=texture2D(uA,p/${f1(LA)}), B=texture2D(uB,p/${f1(LB)}+.31);
+        #endif
+        
         #ifdef LITE
         s+=A.xy*1.02*mid+B.xy*ripple;
         #else
@@ -314,17 +320,24 @@ export function makeOcean(renderer, scene, tex) {
     u.uRefl.value = refl.texture; u.uReflOn.value = 1;
   }
 
-  let mirror = false;
+  let mirror = false, lite = false, baked = false, tick = 0;
+  const domeMat = dome.material, domeLite = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uSky: u.uSky },
+    vertexShader: 'varying vec2 vS; void main(){ vS=vec2(.5-uv.x,uv.y*2.-1.); gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); }',
+    fragmentShader: `uniform sampler2D uSky; varying vec2 vS; void main(){ vec3 c=textureLod(uSky,vec2(vS.x,pow(max(vS.y,0.),.66667)),0.).rgb; gl_FragColor=vec4(c*c*2.,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }` });
   return {
 setLevel(l) {
       mesh.material = matFor(l > 1 ? 'HI' : l ? 'LO' : 'LITE'); mesh.geometry = gridFor(l > 1 ? 340 : l ? 190 : 120);
-      const n = l > 1 ? 2048 : l ? 1024 : 768, f = l ? 1024 : 512, q = l ? 256 : 128, an = Math.min(l > 1 ? 8 : l ? 4 : 2, renderer.capabilities.getMaxAnisotropy()); near.setSize(n, n); far.setSize(f, f);
+      const n = l > 1 ? 2048 : l ? 1024 : 384, f = l ? 1024 : 384, q = l ? 256 : 128, an = Math.min(l > 1 ? 8 : l ? 4 : 2, renderer.capabilities.getMaxAnisotropy()); near.setSize(n, n); far.setSize(f, f);
       for (const { t } of tiles) if (t.width !== q || t.texture.anisotropy !== an) { t.texture.anisotropy = an; t.setSize(q, q); t.dispose(); }
       if (tex.foam.anisotropy !== an) { tex.foam.anisotropy = an; tex.foam.needsUpdate = true; }
+      lite = !l; baked = false; tick = 0; u.uC0.value.z = l ? 60 : 45; dome.material = l ? domeMat : domeLite;
       mirror = l > 2; if (!mirror) { u.uReflOn.value = 0; refl.dispose(); } this.spray.limit(l > 1 ? 1600 : l ? 600 : 300);
     },
     mesh, u, spray: makeSpray(scene, 1600),
-    reset() { ribbons.forEach(r => { r.pts.length = 0; r.acc = 0; }); this.spray.reset(); },
+    reset() { tick = 0; ribbons.forEach(r => { r.pts.length = 0; r.acc = 0; }); this.spray.reset(); },
     setSea(kn) { sea = seaFor(kn); u.uSea.value = sea; u.uKn.value = kn; },
     // estado das esteiras (por passo de imagem)
     update(boats, dt, time) {
@@ -357,9 +370,10 @@ setLevel(l) {
       u.uGrid.value.set(Math.round(cam.position.x / g) * g, Math.round(cam.position.z / g) * g);
       const px = u.uC0.value.z * 2 / near.width; u.uC0.value.x = Math.round(focus.x / px) * px; u.uC0.value.y = Math.round(focus.z / px) * px;
       const old = renderer.getRenderTarget(), ac = renderer.autoClear; renderer.getClearColor(clr); const a = renderer.getClearAlpha(); renderer.autoClear = true; renderer.setClearColor(0, 0);
-      for (const t of tiles) { quad.material = t.mat; renderer.setRenderTarget(t.t); renderer.render(qScene, qCam); }
+      if (!lite || !baked) for (const t of tiles) { quad.material = t.mat; renderer.setRenderTarget(t.t); renderer.render(qScene, qCam); }
       uView.value.copy(u.uC0.value); renderer.setRenderTarget(near); renderer.render(wScene, qCam);
-      uView.value.copy(u.uC1.value); renderer.setRenderTarget(far); renderer.render(wScene, qCam);
+      baked = true;
+      if (tick++ % (lite ? 6 : 3) === 0) { uView.value.copy(u.uC1.value); renderer.setRenderTarget(far); renderer.render(wScene, qCam); }   // ao longe, as esteiras quase não mudam de imagem para imagem
       renderer.setRenderTarget(old); renderer.setClearColor(clr, a); renderer.autoClear = ac;
       if (mirror) renderReflection(cam);
     },

@@ -43,9 +43,10 @@ function grid(rows, uv, flip = false) {
   g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+const FINE = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches ? 0.5 : 1;   // num ecrã pequeno, metade da resolução das pinturas: um quarto da memória
 const canvas = (w, h, draw) => {
-  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const k = w > 512 ? FINE : 1, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = w * k; c.height = h * k; x.scale(k, k); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8 * FINE; return t;
 };
 export const mesh = (g, m, parent, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; parent?.add(o); return o; };
 
@@ -292,7 +293,17 @@ function updateSail(sail, jib, beta, side, flap, time) {   // a mesma conta de s
       A[n++] = side * (s * c * u + k * camber); A[n++] = z + dz * u - foot * u * (1 - u); A[n++] = x - MID - k * c * u + s * camber;
     }
   }
-  at.needsUpdate = true; sail.geo.computeVertexNormals();
+  at.needsUpdate = true; gridNormals(A, sail.geo.attributes.normal, NR, NC);
+}
+// normais de uma grelha por diferenças entre vizinhos: muito mais rápido do que somar triângulo a triângulo
+export function gridNormals(A, normal, NR, NC) {
+  const N = normal.array;
+  for (let i = 0, n = 0; i < NR; i++) for (let j = 0; j < NC; j++, n += 3) {
+    const l = (i * NC + Math.max(0, j - 1)) * 3, r = (i * NC + Math.min(NC - 1, j + 1)) * 3, d = (Math.max(0, i - 1) * NC + j) * 3, u = (Math.min(NR - 1, i + 1) * NC + j) * 3;
+    const ax = A[r] - A[l], ay = A[r + 1] - A[l + 1], az = A[r + 2] - A[l + 2], bx = A[u] - A[d], by = A[u + 1] - A[d + 1], bz = A[u + 2] - A[d + 2];
+    const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, q = 1 / (Math.hypot(x, y, z) || 1); N[n] = x * q; N[n + 1] = y * q; N[n + 2] = z * q;
+  }
+  normal.needsUpdate = true;
 }
 
 // ---------- tripulação (figuras genéricas, sem retratar ninguém) ----------
@@ -314,8 +325,18 @@ function dressed(lod, names, colors) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); return g;
 }
+function joined(first, parts, upper) {
+  const pos = [], nor = [], col = [], idx = [], v = new THREE.Vector3(), nm = new THREE.Matrix3(), M4 = new THREE.Matrix4(); let o = 0;
+  for (const p of parts) {
+    if (!p.home) continue; const G2 = p === parts[0] ? first : p.has.lo ??= p.make('lo'); p.m.updateMatrix(); M4.copy(p.m.matrix); if (p.home !== upper) { p.home.updateMatrix(); M4.premultiply(p.home.matrix); } nm.getNormalMatrix(M4);
+    const P = G2.attributes.position, N = G2.attributes.normal, C = G2.attributes.color.array;
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M4); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z); col.push(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); }
+    for (const i of G2.index.array) idx.push(i + o); o += P.count;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
+}
 function sailor(look, group, lod) {
-  const parts = [], part = (names, parent, shift = 0) => { const make = q => { const g = dressed(q, names, C); return shift ? g.translate(0.012, -0.572, 0) : g; }, m = mesh(make(lod), crewMat, parent); parts.push({ m, make, has: { [lod]: m.geometry } }); return m; };
+  const parts = [], part = (names, parent, shift = 0) => { const make = q => { const g = dressed(q, names, C); return shift ? g.translate(0.012, -0.572, 0) : g; }, m = mesh(make(lod), crewMat, parent); parts.push({ m, make, home: parent === g ? null : parent, has: { [lod]: m.geometry } }); return m; }; let whole = null;
   const C = [look.shirt, look.vest, look.skin, look.cap, 0x0b0c0e, look.shorts ?? 0x1a2130, 0xdedad0, 0xf4f3ee, look.glove ?? 0x24262a, look.hair ?? 0x2a211b];
   const g = new THREE.Group(); group.add(g); const upper = new THREE.Group(); g.add(upper);           // tronco: inclina para fora na prancha
   part(['tronco'], upper);
@@ -329,7 +350,14 @@ function sailor(look, group, lod) {
   const arms = [-1, 1].map((s, i) => ({ s, u: seg('braco', 0.25), f: seg('antebraco', 0.25), hand: V(...rest[i]) }));
   const sh = V(0, 0, 0), el = V(0, 0, 0), d = V(0, 0, 0), h = V(0, 0, 0), bend = V(0, 0, 0);
   g.userData = {
-    upper, head, hands: arms.map(a => a.hand), detail(q) { for (const p of parts) p.m.geometry = p.has[q] ??= p.make(q); },
+    upper, head, hands: arms.map(a => a.hand), // 'hi' de perto, 'lo' normal, 'min' tronco, cabeça e braços numa só malha (figura parada da cintura para cima)
+    detail(q) {
+      const min = q === 'min', rest = parts.filter(p => p.m.parent !== g && p !== parts[0]).map(p => p.m);
+      if (min && !whole) whole = joined(parts[0].has.lo ??= parts[0].make('lo'), parts, upper);
+      parts.forEach((p, i) => { p.m.geometry = min && i === 0 ? whole : p.has[min ? 'lo' : q] ??= p.make(min ? 'lo' : q); });
+      if (min) for (const m of rest.concat(head)) m.removeFromParent(); else if (!head.parent) { upper.add(head); for (const p of parts) if (p.home) p.home.add(p.m); }
+    },
+    dispose() { for (const p of parts) for (const q of Object.values(p.has)) q.dispose(); whole?.dispose(); },
     pose() { // ombro -> cotovelo -> mão, com braços de comprimento fixo
       for (const a of arms) {
         sh.set(0.005, 0.448, a.s * 0.186); h.copy(a.hand); d.subVectors(h, sh); let L = d.length(); if (L > 0.49) { d.multiplyScalar(0.49 / L); L = 0.49; h.copy(sh).add(d); }
@@ -413,17 +441,23 @@ export function makeBoat(opts) {
   const crewX = [1.55, 2.35, 3.0], crewY = [1, 1, 1];
 
   const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
-  let sideNow = 1;
+  let sideNow = 1, simple = false;
+  for (const m of tilt.children) if (m.isMesh && !Object.values(sheets).includes(m) && m !== stick) { m.updateMatrix(); m.matrixAutoUpdate = false; }
   return {
     group: root, tilt,
     // b: estado de sim.Boat; t: tempo em segundos
     // calm: barco longe ou aparelho lento, as velas só se refazem de vez em quando
-    detail(q) { for (const c of crew) c.userData.detail(q); },
+    detail(level) {
+      const q = level > 1 && o.player ? 'hi' : level < 1 && !o.player ? 'min' : 'lo'; for (const c of crew) c.userData.detail(q); simple = level < 1;
+      for (const m of [...main.sides, ...jib.sides]) { const b = simple ? null : m.userData.bump ??= m.material.bumpMap; if (m.material.bumpMap !== b) { m.userData.bump ??= m.material.bumpMap; m.material.bumpMap = b; m.material.needsUpdate = true; } }   // sem relevo do pano nos aparelhos lentos
+    },
+    dispose() { root.removeFromParent(); root.traverse(x => { if (!x.isMesh || x.material === crewMat) return; x.geometry.dispose(); for (const k of ['map']) if (x.material[k] && Object.values(M).indexOf(x.material) < 0) x.material[k].dispose(); }); for (const c of crew) c.userData.dispose(); },
     update(b, t, dt, calm = false) {
       sideNow += Math.max(-dt * 2.6, Math.min(dt * 2.6, b.tack - sideNow));   // a retranca passa de um bordo ao outro
       const side = sideNow >= 0 ? 1 : -1;
       const pass = Math.abs(sideNow);                        // 1 = assente; 0 = a meio da passagem
       const beta = b.boom * pass + 0.02, flap = b.capsize > 0 ? 0 : Math.min(1, (b.luff ? (b.hold ? 0.85 : 0.45) : 0) + (1 - pass) * 0.8);
+      for (const k in sheets) sheets[k].visible = !(simple && !o.player);
       if (!calm) updateSail(main, false, beta, side, flap, t);
       const jbeta = Math.min(1.45, b.boom * 0.85 + 0.12) * pass + 0.02;
       if (!calm) updateSail(jib, true, jbeta, side, flap, t + 1.3);

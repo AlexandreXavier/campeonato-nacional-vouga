@@ -5,7 +5,7 @@
 <title>Campeonato Nacional Vouga</title>
 <link rel="icon" href="/brand/favicon-64.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
   /* Mesmas cores e fontes do site (src/styles.css): azul-marinho, verde da APCV e branco, cantos retos. */
   :root { --abyss:oklch(16% .05 258); --ink:oklch(25% .07 256); --sea:oklch(47% .11 245); --accent:oklch(73% .13 150); --accent-strong:oklch(52% .13 150); --paper:oklch(99% .004 200); --sand:oklch(96.5% .012 180); --mist:oklch(93% .01 230); --slate:oklch(50% .025 250); --display:'Oswald', 'Arial Narrow', sans-serif; --shadow:0 8px 24px rgba(2,12,34,.22); }
@@ -35,7 +35,7 @@
   .opt > div { display:flex; gap:5px; flex:1; }
   .opt button { flex:1; padding:6px 4px; }
   .row { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center; }
-  details { margin-top:14px; color:var(--slate); font-size:13px; }
+  details { margin-top:4px; color:var(--slate); font-size:13px; }
   summary { cursor:pointer; color:var(--ink); font-weight:600; }
   kbd { font:500 11px var(--display); border:1px solid var(--mist); background:var(--sand); padding:1px 6px; color:var(--ink); }
   details p { margin-top:6px; }
@@ -70,7 +70,7 @@
   tr.me td { background:var(--sand); color:var(--accent-strong); font-weight:600; }
   #fps { position:fixed; top:292px; right:10px; padding:3px 8px; background:rgba(2,12,34,.8); color:#fff; font:500 12px var(--display); letter-spacing:.02em; pointer-events:none; }
   #test { user-select:text; -webkit-user-select:text; }
-  #menu .row { position:sticky; bottom:-22px; margin:10px -24px -22px; padding:10px 24px 14px; background:var(--paper); }
+  #menu .row { position:sticky; bottom:-22px; margin:10px -24px 0; padding:10px 24px 12px; z-index:1; background:var(--paper); }
   #err { position:fixed; inset:auto 10px 10px; padding:12px; background:var(--paper); border-left:4px solid #c2410c; }
   @media (max-width:760px) and (orientation:portrait), (max-width:560px) {
     #map { width:120px; height:126px; } #tools { top:142px; } #board-panel { top:66px; padding:4px; min-width:0; } #board-list { font-size:11.5px; } #log { display:none; }
@@ -81,7 +81,7 @@
     #acts { left:6px; right:6px; bottom:8px; grid-template-columns:repeat(6,1fr); gap:4px; } #acts button { padding:8px 1px; font-size:11px; letter-spacing:.02em; }
     #warn { bottom:226px; font-size:12px; } #msg { top:200px; font-size:14px; }
     .overlay { align-items:flex-end; padding:10px; } .card { max-height:82%; padding:16px; } h1 { font-size:27px; } .opt { margin:5px 0; } #tools { gap:4px; } #tools button { padding:8px 8px; font-size:11px; }
-    #fps { top:178px; } #menu .row { bottom:-16px; margin:8px -16px -16px; padding:8px 16px 12px; }
+    #fps { top:178px; } #menu .row { bottom:-16px; margin:8px -16px 0; padding:8px 16px 10px; }
   }
   @media (min-width:761px) and (max-width:960px) and (min-height:521px) { #acts { bottom:196px; } }
   /* telemóvel deitado: um polegar em cada canto para o leme, tudo o resto entre os dois */
@@ -90,16 +90,16 @@
     #board-panel { top:6px; left:6px; padding:3px; min-width:0; } #board-list { font-size:11.5px; } #log { display:none; }
     #map { top:6px; right:6px; width:112px; height:118px; } #tools { top:6px; right:124px; flex-direction:column; gap:4px; } #tools button { padding:7px 8px; font-size:11px; } #fps { top:128px; right:6px; }
     #steer-l, #steer-r { bottom:12px; width:72px; height:72px; } #steer-l { left:12px; } #steer-r { left:auto; right:12px; }
-    #dial { left:50%; bottom:6px; width:118px; height:118px; }
+    #dial { left:50%; bottom:4px; width:96px; height:96px; }
     #stats { left:96px; right:auto; top:auto; bottom:12px; font-size:11.5px; padding:5px 8px; gap:0 10px; }
     #acts { left:auto; right:96px; bottom:12px; grid-template-columns:repeat(2,82px); gap:4px; } #acts button { padding:7px 2px; font-size:11px; letter-spacing:.02em; min-height:38px; }
-    #msg { top:54px; font-size:13px; padding:6px 12px; max-width:300px; } #warn { bottom:130px; font-size:12px; padding:5px 10px; }
+    #msg { top:54px; font-size:13px; padding:6px 12px; max-width:300px; } #warn { bottom:106px; font-size:12px; padding:5px 10px; }
     .overlay { padding:8px; align-items:center; } .card { max-height:100%; padding:12px 16px; } h1 { font-size:22px; } h1 small { margin-bottom:4px; } h2 { font-size:20px; margin-bottom:6px; } td { padding:3px 8px; font-size:14px; }
     #menu .card { width:min(660px,100%); display:grid; grid-template-columns:1fr 1fr; column-gap:18px; } #menu h1, #menu .row, #menu details { grid-column:1/-1; } #menu .sub { display:none; } .opt { margin:3px 0; } .opt > span { width:78px; font-size:10px; letter-spacing:.06em; } .opt button { padding:6px 3px; font-size:12px; }
-    #menu .row { bottom:-12px; margin:6px -16px -12px; padding:8px 16px 10px; } button.primary { padding:9px 40px; font-size:16px; } details { margin-top:8px; }
+    #menu .row { bottom:-12px; margin:6px -16px 0; padding:8px 16px 8px; } button.primary { padding:9px 40px; font-size:16px; } details { margin-top:8px; }
   }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./three.module.min.js" } }</script>
 </head>
 <body>
 <canvas id="view"></canvas>
@@ -116,8 +116,8 @@
     <span id="s-trimlab" style="grid-column:1/-1">Velas</span><div id="trim"><i id="s-trim"></i></div>
   </div>
   <canvas id="dial" width="220" height="220" aria-label="Velocidade e ângulo ao vento"></canvas>
-  <button id="steer-l" data-hold="left" aria-label="Guinar a bombordo">◀</button>
-  <button id="steer-r" data-hold="right" aria-label="Guinar a estibordo">▶</button>
+  <button id="steer-l" data-hold="left" aria-label="Guinar a bombordo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M18 3v18L4 12z" fill="currentColor"/></svg></button>
+  <button id="steer-r" data-hold="right" aria-label="Guinar a estibordo"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 3v18l14-9z" fill="currentColor"/></svg></button>
   <div id="acts">
     <button data-act="tack" title="Espaço">Virar / Cambar</button>
     <button data-act="lock" id="b-lock" aria-pressed="false" title="L">Fixar ângulo</button>
@@ -136,7 +136,7 @@
     <p class="sub">Leva o <i>Wonderful 50</i> (POR 108) à vitória: largada, bolina até à baliza laranja e popa até à meta.</p>
     <div class="opt"><span>Adversários</span><div id="o-rivals"><button value="3">3</button><button value="5">5</button><button value="7">7</button></div></div>
     <div class="opt"><span>Nortada</span><div id="o-wind"><button value="8">8 nós</button><button value="12">12 nós</button><button value="18">18 nós</button></div></div>
-    <div class="opt"><span>Maré</span><div id="o-tide"><button value="0.6">Vazante</button><button value="0">Estofa</button><button value="-0.6">Enchente</button></div></div>
+    <div class="opt"><span>Maré</span><div id="o-tide"><button value="0.5">Vazante</button><button value="0">Estofa</button><button value="-0.5">Enchente</button></div></div>
     <div class="opt"><span>Voltas</span><div id="o-laps"><button value="1">1</button><button value="2">2</button></div></div>
     <div class="opt"><span>Nível</span><div id="o-level"><button value="0">Passeio</button><button value="1">Clube</button><button value="2">Campeão</button></div></div>
     <div class="opt"><span>Som</span><div id="o-sound"><button value="1">Com som</button><button value="0">Sem som</button></div></div>
@@ -157,7 +157,7 @@
 
 <script>
   const falha = m => { if (document.getElementById('err')) return; const d = document.createElement('div'); d.id = 'err'; d.textContent = /WebGL/i.test(m) ? 'O jogo precisa da aceleração gráfica, que está desligada neste browser. No Chrome: Definições, Sistema, ligar «Usar aceleração gráfica quando disponível» e reiniciar o Chrome. Também podes experimentar noutro browser, como o Safari.' : 'O jogo não conseguiu arrancar: ' + (m || 'falha ao carregar um ficheiro'); document.body.append(d); };
-  addEventListener('error', e => falha(e.message)); addEventListener('unhandledrejection', e => falha(e.reason?.message));
+  addEventListener('error', e => { if (e.target?.tagName === 'SCRIPT') falha('faltou um ficheiro. Vê se tens internet e recarrega a página.'); else if (e.message) falha(e.message); }, true); addEventListener('unhandledrejection', e => falha(e.reason?.message));
 </script>
 <script type="module" src="main.js"></script>
 </body>

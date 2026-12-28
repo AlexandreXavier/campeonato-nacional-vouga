@@ -6,13 +6,14 @@ import { KN, TIME_SCALE, MARK_W, MARK_L, wrap } from './sim.js';
 const ME = '#66be7b', HIM = '#ff7a3d';
 export function makeTV(canvas, ocean) {
   const g = canvas.getContext('2d'), v = new THREE.Vector3(), a = new THREE.Vector3(), b2 = new THREE.Vector3();
-  let W = 0, H = 0, R = 1, axis = 0, ready = false, gap = 0, secs = 0, tick = 0, pair = null, alpha = 0;
+  let zones = [], W = 0, H = 0, R = 1, axis = 0, ready = false, gap = 0, secs = 0, tick = 0, pair = null, alpha = 0;
   const F = (px, w = 600) => `${w} ${px}px "Oswald", "Arial Narrow", sans-serif`;
   const project = (cam, x, y, z) => { v.set(x, y, z).project(cam); return v.z < 1 && v.z > -1 ? [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H] : null; };
   function flag(x, y, w, h) { g.fillStyle = '#0b6b3a'; g.fillRect(x, y, w * 0.4, h); g.fillStyle = '#d8141c'; g.fillRect(x + w * 0.4, y, w * 0.6, h); g.fillStyle = '#f2c80f'; g.beginPath(); g.arc(x + w * 0.4, y + h / 2, h * 0.22, 0, 7); g.fill(); }
   // rival com quem se compara: o que vai à frente ou, se fores em primeiro, o segundo
   function rival(race) { const o = race.standings(), i = o.findIndex(q => q.player); return o[i === 0 ? 1 : i - 1]; }
   return {
+    avoid(list) { zones = list; },
     resize(w, h, most = 2) { W = w; H = h; R = Math.min(devicePixelRatio, most); canvas.width = w * R; canvas.height = h * R; },
     clear() { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); ocean.u.uLad.value[0].w = ocean.u.uLad.value[1].w = 0; ready = false; alpha = 0; },
     draw(race, views, cam, camMode, dt) {
@@ -40,7 +41,7 @@ export function makeTV(canvas, ocean) {
         }
       }
       // --- etiquetas ---
-      const list = race.boats.map((b, i) => ({ b, i, d: cam.position.distanceTo(a.set(b.x, 3, b.z)) })).filter(q => q.d < 170 && !(q.b.player && (camMode === 0 || camMode === 2))).sort((p, q) => (q.b === him) - (p.b === him) || q.b.player - p.b.player || p.d - q.d), taken = [];
+      const list = race.boats.map((b, i) => ({ b, i, d: cam.position.distanceTo(a.set(b.x, 3, b.z)) })).filter(q => q.d < 170 && !(q.b.player && (camMode === 0 || camMode === 2))).sort((p, q) => (q.b === him) - (p.b === him) || q.b.player - p.b.player || p.d - q.d), taken = zones.slice();
       let full = 0;
       for (const { b, i, d } of list) {
         const vw = views[i]; b2.set(0, 8.75, 0.79); vw.tilt.localToWorld(b2); const p = project(cam, b2.x, b2.y, b2.z); if (!p || p[0] < -60 || p[0] > W + 60 || p[1] < -30 || p[1] > H) continue;

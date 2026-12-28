@@ -46,6 +46,27 @@ function crownGeo(seed, flat, n = 22) { const r = rand(seed * 131 + 7), l = []; 
 function araucaria() { const l = [], r = rand(9); for (let k = 0; k < 11; k++) { const y = 0.16 + k * 0.078, s = 1 - k / 11.5; for (let i = 0; i < 6; i++) { const a = i * 1.047 + k * 0.5 + r() * 0.3; l.push([new THREE.Vector3(Math.cos(a) * s * 0.55, y, Math.sin(a) * s * 0.55), s * 0.5, new THREE.Vector3(Math.cos(a) * 0.6, 0.8, Math.sin(a) * 0.6), new THREE.Euler(0, -a, 0), 0.055 / Math.max(0.2, s)]); } } return cards(l); }
 function palmGeo() { const p = [], u = [], x = [], r = rand(21); for (let i = 0; i < 17; i++) { const a = i * 2.399, up = 0.9 - i * 0.075, N = 6; for (let k = 0; k <= N; k++) { const t = k / N, d = t * 1.15, y = up * d - d * d * 0.85, w = 0.16; for (const s of [-1, 1]) { p.push(Math.cos(a) * d - Math.sin(a) * s * w, y - Math.abs(s) * 0.04, Math.sin(a) * d + Math.cos(a) * s * w); u.push(t, s > 0 ? 1 : 0); } if (k < N) { const o = p.length / 3 - 2; x.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); } } r(); } return geoFrom(p, null, u, x); }
 
+// Nada na paisagem se mexe, a não ser as balizas: junta tudo o que tem o mesmo material numa só malha (menos trabalho por imagem)
+function joinStill(scene, marks) {
+  scene.updateMatrixWorld(true); const by = new Map(), kept = [];
+  const visit = o => { if (o === marks) return; if (o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && !o.children.length && !o.material.transparent && !o.material.isShaderMaterial) { const k = `${o.material.uuid}${o.castShadow}${o.receiveShadow}${Object.keys(o.geometry.attributes).sort()}`; (by.get(k) ?? by.set(k, []).get(k)).push(o); } else kept.push(o); o.children.forEach(visit); };
+  scene.children.forEach(visit);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  for (const list of by.values()) {
+    if (list.length < 2) { kept.push(list[0]); continue; }
+    const names = Object.keys(list[0].geometry.attributes), out = Object.fromEntries(names.map(n => [n, []])), idx = []; let base = 0;
+    for (const m of list) {
+      const g = m.geometry, P = g.attributes.position, flip = m.matrixWorld.determinant() < 0; nm.getNormalMatrix(m.matrixWorld);
+      for (const n of names) { const a = g.attributes[n]; for (let i = 0; i < a.count; i++) { if (n === 'position') { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); out[n].push(v.x, v.y, v.z); } else if (n === 'normal') { v.fromBufferAttribute(a, i).applyMatrix3(nm).normalize(); out[n].push(v.x, v.y, v.z); } else for (let c = 0; c < a.itemSize; c++) out[n].push(a.getComponent(i, c)); } }
+      const I = g.index ? g.index.array : Array.from({ length: P.count }, (_, i) => i); for (let i = 0; i < I.length; i += 3) idx.push(I[i] + base, I[i + (flip ? 2 : 1)] + base, I[i + (flip ? 1 : 2)] + base);
+      base += P.count; m.removeFromParent();
+    }
+    const g = new THREE.BufferGeometry(); for (const n of names) g.setAttribute(n, new THREE.Float32BufferAttribute(out[n], list[0].geometry.attributes[n].itemSize)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow; m.renderOrder = list[0].renderOrder; m.matrixAutoUpdate = false; scene.add(m);
+  }
+  for (const o of kept) if (o.parent) { o.updateMatrix(); o.matrixAutoUpdate = false; }
+}
+
 export function makeWorld(scene) {
   const r = rng(1234);
   scene.fog = new THREE.FogExp2(0xffffff, 0.0008); scene.fog.color.setRGB(0.40, 0.52, 0.61);
@@ -204,6 +225,7 @@ export function makeWorld(scene) {
     for (let i = 0; i < 4; i++) add(new THREE.CylinderGeometry(0.22, 0.22, 0.65, 12), i % 2 ? wm : gm, 0, 0.3 + i * 0.65, 0, g);
     add(new THREE.CylinderGeometry(0.5, 0.5, 0.9, 6, 1, true), std(0x12934a, { side: THREE.DoubleSide }), 0, 3.2, 0, g); add(new THREE.ConeGeometry(0.55, 0.8, 12), gm, 0, 4.1, 0, g);
   }
+  joinStill(scene, marks);
   return { marks: { W: bW, L: bL, pin, cr }, classFlag };
 }
 
