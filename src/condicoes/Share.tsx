@@ -204,6 +204,9 @@ export default function Share({
   }
   return (
     <>
+      <a className="wx-option" href={`/regata?model=${model}&at=${Math.round(t)}`}>
+        {tr('Simular Regata com este vento', 'Simulate a race with this wind')} →
+      </a>
       <button className="wx-option" onClick={link}>
         <Link2 />
         {tr('Copiar ligação desta vista', 'Copy view link')}

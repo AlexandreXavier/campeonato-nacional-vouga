@@ -2,6 +2,8 @@
 
 Status: in-progress
 
+[Versão local, ensaios e limitações conhecidas](validacao.md)
+
 ## Decisões da primeira ronda
 
 1. Manter JOGO em `/jogo` e criar REGATA em `/regata`. O visitante configura a competição e acompanha a frota. Os barcos tomam as decisões de navegação.

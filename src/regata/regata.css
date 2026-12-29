@@ -1,0 +1,892 @@
+.rg-page {
+  height: 100dvh;
+  min-height: 480px;
+  padding-top: 64px;
+  background: #0b1c31;
+}
+.rg-stage {
+  height: 100%;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  --navy: #0c1f37;
+  --green: #75d499;
+  font: 500 14px/1.5 var(--font-sans);
+  background: #143553;
+}
+.rg-stage button,
+.rg-stage select,
+.rg-stage summary,
+.rg-stage input[type='range'],
+.rg-stage input[type='checkbox'] {
+  cursor: pointer;
+}
+.rg-stage button,
+.rg-dialog a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 13px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+.rg-stage button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.rg-stage button:focus-visible,
+.rg-stage select:focus-visible {
+  outline: 3px solid #21aa69;
+  outline-offset: -3px;
+}
+.rg-view,
+.rg-view canvas,
+.rg-hud,
+.rg-intro {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rg-view canvas {
+  display: block;
+  touch-action: none;
+}
+.rg-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(24px, 6.6vw, 112px);
+  background:
+    linear-gradient(90deg, rgba(4, 21, 41, 0.93) 0%, rgba(5, 25, 48, 0.71) 29%, rgba(6, 23, 41, 0.16) 65%, transparent),
+    linear-gradient(0deg, #05193399, transparent 30%);
+}
+.rg-kicker,
+.rg-intro small,
+.rg-toolbar strong,
+.rg-board > div,
+.rg-dialog h3,
+.rg-source {
+  font: 650 11px/1.4 var(--font-sans);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.rg-kicker {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-size: 12px;
+  color: #e3f6ff;
+}
+.rg-kicker span {
+  width: 42px;
+  height: 3px;
+  background: var(--green);
+}
+.rg-intro h1 {
+  margin: 23px 0 25px;
+  font: 600 clamp(76px, min(9.6vw, 14vh), 140px)/0.99 var(--font-display);
+  letter-spacing: -0.032em;
+  text-transform: uppercase;
+}
+.rg-intro h1 em {
+  color: var(--green);
+  font-style: normal;
+}
+.rg-intro p {
+  max-width: 400px;
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 400;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: #f0f7fd;
+}
+.rg-actions,
+.rg-inline,
+.rg-toolbar,
+.rg-deck > div,
+.rg-tabs,
+.rg-between,
+.rg-submit,
+.rg-dialog header,
+.rg-helm {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.rg-actions {
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+.rg-actions button,
+.rg-stage .rg-primary {
+  font: 500 16px/1.3 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: 52px;
+  padding: 13px 22px;
+}
+.rg-actions button {
+  background: #091a31a6;
+  border: 1px solid #e3f5ff85;
+  color: white;
+}
+.rg-actions button:hover,
+.rg-toolbar button:hover,
+.rg-deck button:hover,
+.rg-toolbar button[aria-pressed='true'] {
+  background: #244660;
+}
+.rg-actions button:last-child {
+  border-color: transparent;
+  background: #081d34aa;
+}
+.rg-actions button:last-child:hover {
+  background: #0d2f4d;
+}
+.rg-stage .rg-primary {
+  background: var(--green);
+  color: #082239;
+  border: 1px solid transparent;
+}
+.rg-stage .rg-primary:hover {
+  background: #96e9af;
+  color: #081d35;
+}
+.rg-intro small {
+  position: absolute;
+  bottom: 24px;
+  color: #d4e5ef;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+}
+.rg-hud {
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.rg-hud > * {
+  pointer-events: auto;
+}
+.rg-toolbar,
+.rg-deck {
+  background: #0a1d35f5;
+  box-shadow: 0 4px 20px #0f2a4622;
+  z-index: 2;
+}
+.rg-toolbar,
+.rg-deck > div {
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 14px;
+  gap: 5px;
+}
+.rg-toolbar strong {
+  color: var(--green);
+  margin-right: 14px;
+}
+.rg-spacer {
+  flex: 1;
+}
+.rg-toolbar select,
+.rg-deck select,
+.rg-dialog select {
+  font: 500 14px var(--font-sans);
+  border: 1px solid #ffffff47;
+  padding: 8px 10px;
+  max-width: 100%;
+  height: 38px;
+  border-radius: 0;
+  color: inherit;
+  background-color: #112b46;
+}
+.rg-elapsed {
+  font: 500 20px var(--font-display);
+  margin-left: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.rg-board {
+  width: 235px;
+  max-height: calc(100% - 222px);
+  background: #0b2038eb;
+  box-shadow: 0 8px 20px #07244029;
+  margin: 18px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.rg-board > div,
+.rg-board button {
+  display: flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-bottom: 1px solid #ffffff1a;
+  gap: 7px;
+  min-height: 33px;
+  width: 100%;
+  font-size: 12px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.rg-board > div {
+  color: #b1ccdf;
+  letter-spacing: 0.09em;
+  font-size: 10px;
+  justify-content: space-between;
+}
+.rg-board b {
+  color: #9fc3dd;
+  width: 17px;
+}
+.rg-board button[aria-pressed='true'] {
+  background: #124d45;
+  color: #fff;
+}
+.rg-board button:hover {
+  background: #264865;
+}
+.rg-board button span {
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.rg-board small {
+  font-size: 11px;
+}
+.rg-stage i {
+  display: inline-block;
+  width: 5px;
+  height: 15px;
+  margin-right: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.rg-caption,
+.rg-source {
+  position: absolute;
+  left: 18px;
+  bottom: 98px;
+  background: #091c33ef;
+  color: white;
+  max-width: calc(100% - 170px);
+  padding: 10px 16px;
+}
+.rg-caption {
+  border-left: 4px solid var(--green);
+  font: 500 20px/1.35 var(--font-display);
+}
+.rg-source {
+  bottom: 76px;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  padding: 3px 6px;
+}
+.rg-deck {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.rg-deck > div {
+  padding-block: 8px;
+}
+.rg-deck button:nth-child(2) {
+  color: var(--navy);
+  background: var(--green);
+}
+.rg-deck input,
+.rg-dialog input[type='range'] {
+  accent-color: #58c68c;
+  width: 100%;
+  height: 18px;
+  display: block;
+  margin: 0;
+}
+.rg-deck input {
+  margin-top: -7px;
+}
+.rg-tv {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 100;
+}
+.rg-tv .rg-toolbar {
+  background: linear-gradient(180deg, #07192ee6, transparent);
+  padding-bottom: 25px;
+}
+.rg-tv .rg-toolbar button {
+  opacity: 0;
+}
+.rg-tv .rg-toolbar:hover button,
+.rg-tv .rg-toolbar button:focus-visible {
+  opacity: 1;
+}
+.rg-tv .rg-source {
+  bottom: 12px;
+}
+.rg-tv .rg-caption {
+  bottom: 36px;
+}
+.rg-helm {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy);
+  padding: 8px 16px;
+  max-width: 100%;
+  white-space: nowrap;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+}
+.rg-helm button {
+  background: var(--green);
+  color: var(--navy);
+  font-size: 25px;
+  min-width: 55px;
+  touch-action: none;
+  user-select: none;
+}
+.rg-helm a {
+  color: var(--green);
+}
+.rg-msg {
+  position: absolute;
+  bottom: 15%;
+  left: 5%;
+  max-width: 90%;
+  background: #812c20;
+}
+.rg-dialog {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  background: #fff;
+  color: #112943;
+  border: 0;
+  padding: 0;
+  width: min(650px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 18px 65px #001c3944;
+  scrollbar-width: thin;
+}
+.rg-dialog::backdrop {
+  background: #04172dbc;
+  backdrop-filter: blur(3px);
+}
+.rg-dialog header {
+  position: sticky;
+  top: 0;
+  background: #102b47;
+  color: white;
+  justify-content: space-between;
+  padding: 11px 16px 11px 24px;
+  z-index: 2;
+}
+.rg-dialog h2 {
+  font: 500 24px/1.25 var(--font-display);
+  text-transform: uppercase;
+}
+.rg-dialog h3 {
+  margin: 24px 0 9px;
+  color: #416180;
+}
+.rg-body {
+  padding: 20px 24px 22px;
+}
+.rg-dialog p {
+  font-size: 13px;
+  margin: 12px 0;
+  color: #46617b;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.rg-dialog .rg-warn {
+  color: #992e17;
+  font-weight: 600;
+}
+.rg-body button,
+.rg-body a {
+  background: #edf3f7;
+  font-size: 13px;
+  color: #123352;
+  font-weight: 600;
+}
+.rg-body button:hover,
+.rg-body a:hover {
+  background: #d5e7ee;
+}
+.rg-body button[aria-pressed='true'] {
+  background: #123553;
+  color: white;
+}
+.rg-dialog .rg-item {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border-bottom: 1px solid #dfe9ef;
+  padding: 13px 7px;
+  gap: 14px;
+}
+.rg-item span {
+  flex: 1;
+}
+.rg-item small {
+  display: block;
+  font-weight: 400;
+}
+.rg-tabs {
+  gap: 2px;
+  margin-bottom: 16px;
+}
+.rg-tabs button {
+  flex: 1;
+  min-width: 0;
+}
+.rg-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+}
+.rg-form label {
+  flex: 1 1 92px;
+}
+.rg-form label:first-child {
+  flex-grow: 2;
+}
+.rg-body label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rg-body > label {
+  margin-top: 15px;
+}
+.rg-body select,
+.rg-body input[type='number'] {
+  background: white;
+  color: #13314e;
+  border: 1px solid #aebfce;
+  margin-top: 5px;
+  width: 100%;
+  font-size: 13px;
+}
+.rg-body input[type='range'] {
+  margin: 9px 0;
+}
+.rg-body .rg-check {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding: 10px 0;
+  margin: 0;
+  border-bottom: 1px solid #dfe8f0;
+  font-weight: 400;
+}
+.rg-check small {
+  margin-left: auto;
+  text-align: right;
+}
+.rg-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: #116645;
+}
+.rg-body .rg-editor {
+  width: 100%;
+  height: clamp(185px, 30dvh, 360px);
+  touch-action: none;
+  display: block;
+  margin-top: 10px;
+  cursor: crosshair;
+}
+.rg-inline {
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.rg-inline input[type='number'] {
+  max-width: 90px;
+  padding: 6px;
+}
+.rg-between,
+.rg-submit {
+  justify-content: space-between;
+}
+.rg-submit {
+  position: sticky;
+  bottom: -1px;
+  margin: 15px -24px -22px;
+  padding: 12px 24px;
+  background: white;
+  border-top: 1px solid #deeaee;
+}
+.rg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 15px;
+}
+.rg-scroll {
+  overflow: auto;
+}
+.rg-dialog table {
+  white-space: nowrap;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rg-dialog th,
+.rg-dialog td {
+  padding: 11px 8px;
+  border-bottom: 1px solid #dce8ee;
+}
+.rg-dialog thead {
+  background: #e8f0f5;
+}
+@media (max-width: 760px) {
+  .rg-page {
+    padding-top: 60px;
+  }
+  .rg-intro {
+    justify-content: flex-end;
+    padding: 20px 22px 60px;
+    background: linear-gradient(0deg, #06192ff5 0%, #06192fc9 35%, #06192f30 76%, transparent);
+  }
+  .rg-intro h1 {
+    font-size: clamp(55px, 9vh, 81px);
+    margin: 13px 0 16px;
+  }
+  .rg-intro p {
+    max-width: 335px;
+    font-size: 14px;
+  }
+  .rg-kicker {
+    font-size: 10px;
+  }
+  .rg-actions {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    width: 100%;
+    gap: 6px;
+  }
+  .rg-actions button,
+  .rg-stage .rg-primary {
+    font-size: 14px;
+    padding: 10px;
+    min-height: 45px;
+  }
+  .rg-actions button:first-child {
+    grid-column: 1/-1;
+  }
+  .rg-intro small {
+    bottom: 22px;
+    font-size: 9px;
+  }
+  .rg-toolbar,
+  .rg-deck > div {
+    gap: 2px;
+    padding: 5px 6px;
+    min-height: 46px;
+    flex-wrap: wrap;
+  }
+  .rg-toolbar button,
+  .rg-deck button {
+    min-width: 34px;
+    padding: 6px;
+    min-height: 38px;
+    font-size: 12px;
+  }
+  .rg-toolbar strong {
+    display: none;
+  }
+  .rg-toolbar select,
+  .rg-deck select {
+    padding: 4px;
+    font-size: 12px;
+    max-width: 105px;
+    height: 34px;
+  }
+  .rg-toolbar .rg-spacer {
+    display: none;
+  }
+  .rg-toolbar {
+    justify-content: center;
+  }
+  .rg-elapsed {
+    font-size: 15px;
+    margin: 0 4px;
+  }
+  .rg-board {
+    width: 175px;
+    margin: 8px;
+    max-height: 30%;
+  }
+  .rg-board > div,
+  .rg-board button {
+    padding: 5px 6px;
+    gap: 4px;
+    font-size: 11px;
+    min-height: 28px;
+  }
+  .rg-board > div {
+    font-size: 9px;
+  }
+  .rg-caption,
+  .rg-source {
+    left: 8px;
+    max-width: calc(100% - 22px);
+  }
+  .rg-caption {
+    font-size: 16px;
+    bottom: 113px;
+    max-width: 72%;
+    padding: 7px 10px;
+  }
+  .rg-source {
+    bottom: 82px;
+    font-size: 8px;
+  }
+  .rg-body {
+    padding: 14px 14px 16px;
+  }
+  .rg-tabs button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 6px;
+  }
+  .rg-submit {
+    margin: 12px -14px -16px;
+    padding: 9px 14px;
+  }
+  .rg-dialog h2 {
+    font-size: 21px;
+  }
+  .rg-dialog header {
+    padding: 6px 10px 6px 14px;
+  }
+  .rg-dialog .rg-check {
+    font-size: 12px;
+  }
+  .rg-toolbar button[title='Modo TV'],
+  .rg-toolbar button[title='TV mode'] {
+    display: none;
+  }
+  .rg-toolbar select {
+    max-width: 82px;
+  }
+  .rg-deck button {
+    min-width: 30px;
+  }
+}
+@media (max-height: 560px) {
+  .rg-page {
+    min-height: 340px;
+  }
+  .rg-intro {
+    justify-content: center;
+    padding-block: 12px;
+  }
+  .rg-intro h1 {
+    font-size: 52px;
+    margin: 9px 0;
+  }
+  .rg-intro h1 br {
+    display: none;
+  }
+  .rg-intro em {
+    margin-left: 12px;
+  }
+  .rg-intro small {
+    display: none;
+  }
+  .rg-intro p {
+    max-width: 440px;
+    font-size: 13px;
+  }
+  .rg-actions {
+    margin-top: 12px;
+    display: flex;
+  }
+  .rg-actions button {
+    padding: 8px 10px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .rg-board {
+    max-height: 35%;
+    margin: 4px;
+  }
+  .rg-caption {
+    font-size: 14px;
+    padding: 4px;
+  }
+}
+.rg-hero .rg-view {
+  background: #154260 url('/regata-3d/costa-nova.webp') 66% center / cover no-repeat;
+}
+.rg-stage:not(.rg-hero):not(.rg-tv) .rg-view {
+  top: 54px;
+  bottom: 67px;
+  height: auto;
+}
+.rg-stage:not(.rg-hero):not(.rg-tv) .rg-view canvas {
+  height: 100%;
+}
+.rg-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+.rg-stage .rg-identity i {
+  height: 36px;
+  width: 26px;
+}
+.rg-stage .rg-board {
+  max-width: calc(100% - 32px);
+}
+.rg-stage .rg-board button[aria-pressed='true'] {
+  border-left: 3px solid var(--green);
+}
+.rg-toolbar .rg-metrics {
+  font: 500 13px var(--font-display);
+  letter-spacing: 0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.rg-hero .rg-intro h1 {
+  font-size: clamp(72px, min(9.4vw, 14vh), 120px);
+}
+.rg-stage .rg-dialog .rg-primary {
+  background: var(--green);
+  color: var(--navy);
+}
+@media (max-width: 760px) {
+  .rg-stage:not(.rg-hero):not(.rg-tv) .rg-view {
+    top: 48px;
+    bottom: 59px;
+  }
+  .rg-deck > div,
+  .rg-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding-inline: 5px;
+  }
+  .rg-deck > div > button,
+  .rg-toolbar button {
+    min-width: 30px;
+    padding: 4px;
+  }
+  .rg-deck .rg-spacer {
+    display: none;
+  }
+  .rg-deck button:has(.lucide-flag) {
+    font-size: 0;
+    gap: 0;
+  }
+  .rg-deck select,
+  .rg-toolbar select {
+    max-width: 80px;
+    padding: 3px;
+  }
+  .rg-deck select {
+    width: 53px;
+  }
+  .rg-stage .rg-board {
+    max-height: min(25%, 147px);
+    width: 155px;
+  }
+  .rg-stage .rg-board button {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .rg-source {
+    bottom: 59px;
+    max-width: 98%;
+    left: 0;
+  }
+  .rg-caption {
+    bottom: 81px;
+    max-width: 65%;
+  }
+  .rg-hero .rg-intro h1 {
+    font-size: clamp(56px, 8.75vh, 78px);
+  }
+  .rg-hero .rg-view {
+    background-position: 72% center;
+  }
+  .rg-toolbar .rg-metrics {
+    display: none;
+  }
+  .rg-stage .rg-helm {
+    bottom: 2px;
+  }
+}
+@media (max-width: 390px) {
+  .rg-toolbar select {
+    max-width: 68px;
+  }
+  .rg-toolbar button {
+    min-width: 27px;
+    padding: 2px;
+  }
+  .rg-elapsed {
+    font-size: 13px;
+    margin: 0 2px;
+  }
+}
+@media (max-height: 560px) {
+  .rg-hero .rg-intro h1 {
+    font-size: 48px;
+  }
+  .rg-toolbar .rg-metrics {
+    display: none;
+  }
+}
+.rg-toolbar .rg-heat {
+  min-width: 56px;
+  max-width: 72px;
+}
+.rg-stage:has(.rg-helm) .rg-source {
+  bottom: 91px;
+}
+.rg-analysis-map {
+  width: 100%;
+  height: clamp(150px, 30vh, 280px);
+  display: block;
+  margin-block: 12px;
+}
+.rg-analysis-key {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+@media (max-width: 420px) {
+  .rg-stage .rg-helm {
+    padding: 6px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .rg-helm button {
+    min-width: 44px;
+  }
+  .rg-stage:has(.rg-helm) .rg-source {
+    bottom: 70px;
+  }
+}

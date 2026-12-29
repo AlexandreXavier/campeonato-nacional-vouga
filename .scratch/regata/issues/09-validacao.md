@@ -1,5 +1,7 @@
 # Compilação, ensaios do motor e dos navegadores, ecrãs móveis e recuperação sem 3D.
 
-Status: ready-for-agent
+Status: in-review
+
+[Validação e trabalho pendente](../validacao.md)
 
 [Especificação e critérios da Regata](../spec.md)

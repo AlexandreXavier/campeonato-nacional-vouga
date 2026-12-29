@@ -13,7 +13,9 @@
     "predev": "node scripts/map-worker.mjs",
     "prebuild": "node scripts/map-worker.mjs",
     "test:condicoes": "tsx --test scripts/conditions.test.ts",
-    "check:condicoes": "node scripts/conditions-check.mjs"
+    "check:condicoes": "node scripts/conditions-check.mjs",
+    "test:regata": "tsx --test scripts/regata.test.ts",
+    "check:regata": "node scripts/regata-check.mjs"
   },
   "dependencies": {
     "@clerk/localizations": "4.29.2",

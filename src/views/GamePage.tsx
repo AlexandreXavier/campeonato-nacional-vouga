@@ -25,6 +25,7 @@ export function GamePage() {
         <h1 className="mr-auto font-display text-sm uppercase tracking-widest text-sand">
           {pt ? 'Regata na Ria de Aveiro' : 'Ria de Aveiro race (in Portuguese)'}
         </h1>
+        <Link href="/regata" className="shrink-0 text-xs uppercase tracking-wide text-accent hover:underline">{pt ? 'Ver regata' : 'Watch race'}</Link>
         <a href={GAME_URL} target="_blank" rel="noreferrer" className="shrink-0 text-xs uppercase tracking-wide text-accent hover:underline">
           {pt ? 'Ecrã inteiro' : 'Full screen'} ↗
         </a>

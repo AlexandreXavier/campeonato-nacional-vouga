@@ -1,6 +1,6 @@
 // O Vouga em 3D, construído a partir da geometria do desenho (geo.js).
 // Modelo: x popa->proa, y bombordo, z cima. Cena three: X = y (bombordo), Y = z, Z = x - MID (proa em +Z).
-import * as THREE from 'three';
+import * as THREE from './three.module.min.js';
 import G from './geo.js';
 import GENTE from './gente.js';
 

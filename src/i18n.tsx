@@ -20,6 +20,7 @@ const dict = {
   nav_news: { pt: 'Notícias', en: 'News' },
   nav_media: { pt: 'Galeria', en: 'Gallery' },
   nav_partners: { pt: 'Parceiros', en: 'Partners' },
+  nav_race: { pt: 'Regata', en: 'Race' },
   nav_game: { pt: 'Jogo', en: 'Game' },
   nav_contact: { pt: 'Contacto', en: 'Contact' },
   cta_event: { pt: 'O Campeonato', en: 'The Event' },

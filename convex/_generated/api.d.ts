@@ -9,6 +9,7 @@
  */
 
 import type * as conta from "../conta.js";
+import type * as regatas from "../regatas.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +19,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   conta: typeof conta;
+  regatas: typeof regatas;
 }>;
 
 /**

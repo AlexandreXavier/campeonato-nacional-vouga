@@ -9,6 +9,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${lang === 'pt' ? 'Jogo' : 'Game'} | Campeonato Nacional Classe Vouga ${EVENT.edition}` };
 }
 
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ treino?: string }> }) {
+  if ((await searchParams).treino === '1') {
+    const { default: Practice } = await import('../../../regata/Practice');
+    return <Practice helmMode />;
+  }
   return <GamePage />;
 }

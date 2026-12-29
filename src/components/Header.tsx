@@ -53,6 +53,7 @@ const NAV: NavItem[] = [
       { label: { pt: 'Parceiros', en: 'Partners' }, to: '/parceiros' },
     ],
   },
+  { key: 'nav_race', to: '/regata' },
   { key: 'nav_game', to: '/jogo' },
   { key: 'nav_contact', to: '/contacto' },
 ];
@@ -94,7 +95,7 @@ export function Header() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open || pathname === '/condicoes' || pathname === '/jogo' ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
+        scrolled || open || pathname === '/condicoes' || pathname === '/jogo' || pathname === '/regata' ? 'bg-abyss/95 backdrop-blur-sm shadow-lg' : 'bg-gradient-to-b from-abyss/70 to-transparent'
       }`}
     >
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 py-3 lg:px-8">
@@ -112,7 +113,9 @@ export function Header() {
             <div key={item.key} className="group relative">
               <Link
                 href={item.to}
-                className="flex items-center gap-1 px-2.5 py-2 text-[13px] uppercase tracking-wide text-sand/90 transition-colors hover:text-accent"
+                aria-current={pathname === item.to ? 'page' : undefined}
+                prefetch={item.to === '/regata' ? false : undefined}
+                className="flex items-center gap-1 whitespace-nowrap px-2 py-2 text-[13px] uppercase tracking-wide text-sand/90 transition-colors hover:text-accent aria-[current=page]:text-accent"
               >
                 {t(item.key)}
                 {item.children && <ChevronDown className="h-3 w-3 opacity-70" />}

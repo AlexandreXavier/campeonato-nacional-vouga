@@ -1,5 +1,7 @@
 # Realização, grafismos, som, comentador, tempo e modo de projeção.
 
-Status: ready-for-agent
+Status: in-review
+
+[Validação e trabalho pendente](../validacao.md)
 
 [Especificação e critérios da Regata](../spec.md)
