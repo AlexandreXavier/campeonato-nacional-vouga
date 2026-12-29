@@ -149,3 +149,61 @@ _Evitar_: fluxos
 **Vista**:
 O enquadramento das **Condições** que se pode partilhar, definido pelo **Centro do mapa**, nível de ampliação, hora, **Fluxo** e **Modelo de vento**.
 _Evitar_: captura de ecrã
+
+## Regata virtual
+
+**Regata virtual**:
+Uma competição simulada entre **Barcos** da **Frota**, com uma ou mais **Mangas virtuais**. Quem assiste pode escolher as condições da competição e acompanhar os barcos.
+_Evitar_: Jogo, Regata de teste, regata oficial
+
+**Manga virtual**:
+Cada disputa da **Regata virtual**, com uma largada, um percurso balizado e uma chegada.
+_Evitar_: evento, largada
+
+**Classificação virtual**:
+A ordem dos **Barcos** numa **Manga virtual** ou no conjunto das mangas de uma **Regata virtual**. É independente dos **Resultados** de qualquer **Evento**.
+_Evitar_: resultados oficiais
+
+**Transmissão 3D**:
+A representação da **Regata virtual** por câmaras que mostram os mesmos barcos e o mesmo instante que o mapa.
+_Evitar_: direto, transmissão do Nacional
+
+**Tripulação virtual**:
+A equipa simulada que governa um **Barco** numa **Regata virtual**. As suas decisões e o seu desempenho são independentes da **Tripulação** real.
+_Evitar_: tripulação inscrita
+
+**Perfil tático**:
+A tendência de uma **Tripulação virtual** para escolher manobras, assumir riscos e reagir às mudanças do vento e aos adversários.
+_Evitar_: nível do barco, mérito do timoneiro
+
+**Árbitro virtual**:
+O responsável simulado por aplicar as regras da **Regata virtual** e explicar cada decisão aos espectadores.
+_Evitar_: júri oficial
+
+**Descarte**:
+O resultado de uma **Manga virtual** que fica de fora da soma de pontos de um **Barco** na **Classificação virtual** geral.
+_Evitar_: anulação da manga
+
+**Realização automática**:
+A escolha de câmaras e planos da **Transmissão 3D** em função do que acontece na água.
+_Evitar_: piloto automático
+
+**Comentador virtual**:
+A voz ou legenda que relata os acontecimentos da **Regata virtual** à medida que o espectador os acompanha.
+_Evitar_: árbitro virtual
+
+**Análise tática**:
+A comparação das trajetórias, manobras e ganhos ou perdas de dois ou mais **Barcos** ao longo de uma **Manga virtual**.
+_Evitar_: classificação
+
+**Repetição**:
+A reprodução de uma **Regata virtual** com as condições, os acontecimentos e a classificação originais.
+_Evitar_: nova simulação
+
+**Treino tático**:
+Uma nova disputa que parte das mesmas condições iniciais de uma **Regata virtual** e permite comparar o efeito de uma mudança de estratégia de um **Barco**.
+_Evitar_: repetição
+
+**Resumo televisivo**:
+Uma seleção dos momentos marcantes de uma **Regata virtual**, acompanhada da **Classificação virtual** final.
+_Evitar_: transmissão integral
